@@ -900,6 +900,7 @@
         "id": "ua",
         "when": "Since 2021",
         "current": false,
+        "education": true,
         "role": "Computer Science",
         "org": "Université Antonine",
         "desc": "Bachelor's degree. Most of the university projects in the archive above come from here.",
@@ -991,6 +992,28 @@
         "newTab": true
       }
     ]
+  },
+  "export": {
+    "show": true,
+    "label": "CV",
+    "title": "Download my CV",
+    "intro": "Made from this page, so it's always up to date.",
+    "headline": "",
+    "location": "",
+    "phone": "",
+    "website": "",
+    "summary": "",
+    "fileName": "James-Abou-Khalil-CV",
+    "style": "ats",
+    "page": "a4",
+    "sections": [
+      "summary",
+      "experience",
+      "projects",
+      "skills",
+      "education"
+    ],
+    "projects": []
   },
   "illustrations": []
 }

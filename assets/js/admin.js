@@ -352,7 +352,7 @@
   let previewTarget = { section: "hero", id: null };
   const SECTION_SEL = {
     site: "#home", nav: ".nav", hero: "#home", marquee: ".marquee", work: "#work", illustrations: "#work",
-    stack: "#stack", career: "#experience", about: "#about", activity: ".term", contact: "#contact",
+    stack: "#stack", career: "#experience", about: "#about", activity: ".term", contact: "#contact", export: ".nav",
   };
   function targetPreview(sectionId, itemId) {
     // An uploaded illustration has no element of its own: show the first card that uses it.
@@ -776,6 +776,7 @@
     { id: "about", label: "About", items: () => (doc.about.stats || []).map((x) => [x.id, "Stat: " + x.label]) },
     { id: "activity", label: "Recent activity" },
     { id: "contact", label: "Contact", items: () => (doc.contact.buttons || []).map((b) => [b.id, "Button: " + b.label]) },
+    { id: "export", label: "CV download" },
   ];
 
   // Older content shapes, upgraded on load so every field has a home in the editor.
@@ -786,6 +787,10 @@
     d.hero.buttons = d.hero.buttons || [];
     d.contact.buttons = d.contact.buttons || [];
     d.illustrations = d.illustrations || [];
+    d.export = Object.assign(
+      { show: true, label: "CV", title: "Download my CV", intro: "Made from this page, so it's always up to date.", headline: "", location: "", phone: "", website: "", summary: "", fileName: "", style: "ats", page: "a4", sections: ["summary", "experience", "projects", "skills", "education"], projects: [] },
+      d.export || {}
+    );
     if (!d.nav || !Array.isArray(d.nav.items))
       d.nav = { showSearch: true, items: [["work", "Work"], ["stack", "Stack"], ["experience", "Career"], ["about", "About"], ["contact", "Contact"]].map(([t, l]) => ({ id: "nav-" + t, label: l, target: t, url: "" })) };
     return d;
@@ -835,7 +840,7 @@
     const ed = $("#editor");
     const y = ed.scrollTop;
     ed.innerHTML = "";
-    const R = { site: sSite, nav: sNav, hero: sHero, marquee: sMarquee, work: sWork, illustrations: sIllustrations, stack: sStack, career: sCareer, about: sAbout, activity: sActivity, contact: sContact }[section];
+    const R = { site: sSite, nav: sNav, hero: sHero, marquee: sMarquee, work: sWork, illustrations: sIllustrations, stack: sStack, career: sCareer, about: sAbout, activity: sActivity, contact: sContact, export: sExport }[section];
     ed.append(...[R()].flat(Infinity).filter(Boolean));
     ed.scrollTop = y;
   }
@@ -1338,6 +1343,7 @@
         body: (x, refresh) => [
           row(text(x, "role", "Role", { onInput: refresh }), text(x, "org", "Company or school", { onInput: refresh })),
           row(text(x, "when", "Dates", { placeholder: "e.g. Jun – Jul 2024", onInput: refresh }), h("div", { class: "field end" }, check(x, "current", "Current (pulsing dot)"))),
+          check(x, "education", "Education (goes under Education in the downloadable CV, not Experience)", { def: (x.tags || []).some((t) => /^education$/i.test(t)) }),
           text(x, "desc", "What I did", { multiline: true, rows: 3, hint: MD_HINT }),
           chips(x, "tags", "Tags"),
         ],
@@ -1590,6 +1596,42 @@
       group("Section", showToggle(c, "this section"), text(c, "kicker", "Label"), text(c, "title", "Heading", { multiline: true, rows: 2, hint: "A new line breaks the heading. Wrap words in *stars* for the accent." }), text(c, "lede", "Text", { multiline: true, rows: 3, hint: MD_HINT })),
       h("h3", {}, "Buttons"),
       buttonsEditor(c.buttons, "contact-buttons"),
+    ];
+  }
+
+  // The CV visitors download from the top bar (assets/js/cv.js). It is built from the rest of
+  // the content, so this section only holds what the page doesn't already say.
+  const CV_SECTIONS = [["summary", "Summary"], ["experience", "Experience"], ["projects", "Projects"], ["skills", "Skills"], ["education", "Education"], ["archive", "Other projects (archive)"]];
+  function sExport() {
+    const e = doc.export;
+    return [
+      ...head("CV download", "A <b>CV</b> button in the top bar (and <code>#cv</code> links) lets visitors download a CV made from this page: an ATS-friendly PDF in one click, or a designed PDF, Word or text file with the sections they pick."),
+      showToggle(e, "the CV button"),
+      group(
+        "Button and panel",
+        row(text(e, "label", "Button text", { placeholder: "CV" }), text(e, "title", "Panel heading", { placeholder: "Download my CV" })),
+        text(e, "intro", "Line under the heading")
+      ),
+      group(
+        "On the CV",
+        text(e, "headline", "Headline under your name", { placeholder: doc.hero.eyebrow || "", hint: "Empty uses the line above your name in the hero." }),
+        row(text(e, "location", "Location", { placeholder: "City, Country · open to remote" }), text(e, "phone", "Phone", { type: "tel", code: true })),
+        text(e, "website", "Website", { code: true, placeholder: "https://…", hint: "Empty uses this site's address." }),
+        text(e, "summary", "Summary", { multiline: true, rows: 4, hint: "Empty uses your About paragraphs. Formatting marks are removed on the CV." }),
+        h("small", { class: "muted", html: "Email, LinkedIn and GitHub come from <a href='#' data-go='site'>Site &amp; links</a>. Experience and Education come from <a href='#' data-go='career'>Career</a> (tick “Education” on school entries); projects, archive and skills from their sections. Sections hidden on the site stay out of the CV." })
+      ),
+      group(
+        "Defaults",
+        text(e, "fileName", "File name", { code: true, placeholder: (doc.site.name || "").replace(/\s+/g, "-") + "-CV", hint: "Without the extension." }),
+        row(
+          select(e, "style", "Style for the Customize view", [["ats", "ATS-friendly"], ["pro", "Professional"], ["site", "Site design"]]),
+          select(e, "page", "Paper", [["a4", "A4"], ["letter", "US Letter"]])
+        ),
+        multi(e, "sections", "Sections ticked by default", CV_SECTIONS),
+        multi(e, "projects", "Projects ticked by default (none picked = all of them)", doc.projects.map((p) => [p.id, p.name || "Untitled"])),
+        h("small", { class: "muted" }, "Every project with its highlights makes a long CV; recruiters skim one or two pages. The panel shows the page count as visitors tick and untick."),
+        h("small", { class: "muted" }, "Visitors can change all of this in the panel; their choices are remembered on their device.")
+      ),
     ];
   }
 

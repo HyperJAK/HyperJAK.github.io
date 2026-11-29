@@ -23,6 +23,7 @@ Hand-written HTML, CSS and vanilla JavaScript. No framework and no build step: G
 - Projects follow GitHub: a repo that is public gets a link and its live star count; a private or missing repo shows as Private. Projects set to "Always private" stay private
 - Live data from the public GitHub API: star counts (your repos and collaborations), repo and language stats across your repos and collaborations, recent activity (cached for 2 minutes per visit, with built-in fallbacks)
 - Command menu: press `Ctrl K`, `⌘ K` or `/`
+- Download a CV made from the page (the **CV** button, or `/#cv`): an ATS-friendly PDF in one click, or pick the sections, projects, style (ATS, professional, site design) and format (PDF, Word .docx, text). No libraries: the PDF and .docx are written in the browser
 - Responsive down to small phones, keyboard accessible, honours `prefers-reduced-motion`
 
 ## Editing
