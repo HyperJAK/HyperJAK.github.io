@@ -914,7 +914,7 @@
     "kicker": "About",
     "title": "A bit *about me*",
     "paragraphs": [
-      "I'm James, **JAK** online, a **full-stack developer**. I build web, mobile and local AI apps, including software that drives document scanners, printers and IP cameras. I study Computer Science at Université Antonine.",
+      "I'm James, **JAK** online, a **software engineer**. I build web, mobile and local AI apps, including software that drives document scanners, printers and IP cameras. I study Computer Science at Université Antonine.",
       "When a tool I need doesn't exist or isn't good enough, I build my own. That's how **dropmesh** started: an encrypted way to move files between my phone and PCs with no cloud in between. I also work on [BakaMitai](https://github.com/zahichemaly/bakamitai-app) with a friend, and I self-host my own photos, notes and automation on hardware I control."
     ],
     "orbit": "Full-stack developer • Builder • ",
