@@ -134,6 +134,39 @@
   },
   "projects": [
     {
+      "repo": "",
+      "visibility": "private",
+      "knownPublic": false,
+      "url": "",
+      "badgeWarm": false,
+      "links": [],
+      "id": "homelab",
+      "name": "Homelab",
+      "lang": "Docker",
+      "size": "full",
+      "art": "homelab",
+      "cats": [
+        "infra"
+      ],
+      "badge": "Self-hosted",
+      "desc": "The server at home that runs my own services, reachable from my PC on the local network and from my phone anywhere.",
+      "highlights": [
+        "Immich for my own photo backup, instead of a cloud service",
+        "A Minecraft server I manage through the Pterodactyl web panel",
+        "Cockpit on its own port to manage the server itself from a browser",
+        "Reached from outside through Cloudflare Tunnel; also runs a Notesnook sync server and n8n",
+        "Tried hosting Counter-Strike 1.6 and Counter-Strike: Source servers on it too"
+      ],
+      "tags": [
+        "Docker",
+        "Linux",
+        "Immich",
+        "Pterodactyl",
+        "Cockpit",
+        "Cloudflare Tunnel"
+      ]
+    },
+    {
       "id": "dropmesh",
       "name": "Dropmesh",
       "repo": "HyperJAK/dropmesh",
@@ -293,39 +326,6 @@
           "url": "https://github.com/HyperJAK/E-Library-FrontEnd",
           "primary": false
         }
-      ]
-    },
-    {
-      "repo": "",
-      "visibility": "private",
-      "knownPublic": false,
-      "url": "",
-      "badgeWarm": false,
-      "links": [],
-      "id": "homelab",
-      "name": "Homelab",
-      "lang": "Docker",
-      "size": "full",
-      "art": "homelab",
-      "cats": [
-        "infra"
-      ],
-      "badge": "Self-hosted",
-      "desc": "The server at home that runs my own services, reachable from my PC on the local network and from my phone anywhere.",
-      "highlights": [
-        "Immich for my own photo backup, instead of a cloud service",
-        "A Minecraft server I manage through the Pterodactyl web panel",
-        "Cockpit on its own port to manage the server itself from a browser",
-        "Reached from outside through Cloudflare Tunnel; also runs a Notesnook sync server and n8n",
-        "Tried hosting Counter-Strike 1.6 and Counter-Strike: Source servers on it too"
-      ],
-      "tags": [
-        "Docker",
-        "Linux",
-        "Immich",
-        "Pterodactyl",
-        "Cockpit",
-        "Cloudflare Tunnel"
       ]
     },
     {
