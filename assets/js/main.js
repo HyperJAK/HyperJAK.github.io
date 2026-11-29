@@ -515,6 +515,13 @@
   $(".nav-links").hidden = !navItems.length;
   $(".nav-k").hidden = NAV.showSearch === false;
 
+  // CV download (assets/js/cv.js): a button in the top bar, set up in content.json → export.
+  const CVX = C.export || {};
+  const cvOn = CVX.show !== false && !!window.CVExport;
+  $(".nav-cv").hidden = !cvOn;
+  $("#nav-cv-label").textContent = CVX.label || "CV";
+  $(".nav-cv").setAttribute("aria-label", CVX.title || "Download my CV");
+
   // Hero.
   const H = C.hero;
   const status = $("#live-status");
@@ -1407,6 +1414,7 @@
     ...(S.linkedin ? [{ group: "Links", title: "LinkedIn", hint: S.linkedin.replace(/^https?:\/\/(www\.)?linkedin\.com\//, "").replace(/\/$/, ""), icon: I.linkedin, run: () => openUrl(S.linkedin) }] : []),
     ...(S.email ? [{ group: "Links", title: "Email", hint: S.email, icon: I.copy, run: () => { closePalette(); location.href = "mailto:" + S.email; } }] : []),
     { group: "Links", title: "Source code of this site", icon: I.code, run: () => openUrl(`${GH}/${S.repo}`) },
+    ...(cvOn ? [{ group: "Actions", title: CVX.title || "Download my CV", hint: "PDF · Word", icon: I.download, run: () => (closePalette(), window.CVExport.open()) }] : []),
     { group: "Actions", title: "Copy link to this site", icon: I.copy, run: copyLink },
     { group: "Actions", title: "Edit this site", hint: "admin", icon: I.code, run: () => (closePalette(), (location.href = "admin.html")) },
   ];
@@ -1502,13 +1510,20 @@
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
       palette.hidden ? openPalette() : closePalette();
-    } else if (e.key === "/" && !typing && palette.hidden) {
+    } else if (e.key === "/" && !typing && palette.hidden && !$("#cvx:not([hidden])")) {
       e.preventDefault();
       openPalette();
     } else if (e.key === "Escape" && !palette.hidden) {
       closePalette();
     }
   });
+
+  // The CV reads the same content and the same live repo state as the cards.
+  if (cvOn) window.CVExport.init({ C, stateOf, shown, toast });
+  else
+    document.addEventListener("click", (e) => {
+      if (e.target.closest('a[href="#cv"]')) e.preventDefault();
+    });
 
   /* ---------------------------------------------------------- edit button */
 

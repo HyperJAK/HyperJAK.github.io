@@ -23,7 +23,8 @@ All copy lives in `content.json`; `index.html` is a skeleton that `main.js` fill
 | `admin.html`, `assets/js/admin.js`, `assets/css/admin.css` | The editor: token sign-in (only the account in `site.github`, needs push access), form editors, drag and drop, live preview via `index.html?draft` (reads localStorage `jak-portfolio-draft`), publish via the Contents API. The preview follows the editor: `targetPreview()` scrolls the iframe to the open section or to the element with the open item's `data-id` (cards, archive rows, toolbox cards, career rows, stats, buttons all carry one; keep it on anything new). The preview column is resizable (`.split` handle, width in localStorage `jak-admin-preview-width`) |
 | `index.html` | Skeleton with ids that main.js fills, meta/OG tags (static), shared SVG gradients |
 | `assets/js/main.js` | Rendering, `ART` illustrations, hero dot field, filters, reveal animations, live GitHub data, command menu (Ctrl/⌘+K or `/`) |
-| `assets/css/style.css` | All styles. Design tokens in `:root` at the top; Career timeline and private-card styles at the bottom |
+| `assets/css/style.css` | All styles. Design tokens in `:root` at the top; Career timeline and private-card styles at the bottom, then the CV panel (`.nav-cv`, `.cvx-*`) |
+| `assets/js/cv.js` | CV download: builds a CV from content.json and writes it as an ATS PDF, a designed PDF (print), Word .docx or text. See "CV download" below |
 | `404.html` | Self-contained not-found page (absolute `/assets/...` paths, fine because this is a user site served at the root) |
 
 ### Projects and archive (`content.json` → `projects`, `archive`)
@@ -49,6 +50,18 @@ Fields: `id`, `name`, `repo` (`owner/name`, any owner), `visibility` (`auto` or 
 - `activity`: `title`, `rows`, `types`, `repos` (filter, owner/name or name), `messages`.
 - `site.description` updates the meta description at runtime; `site.footerNote` is the footer line.
 - New content fields need a `migrate()` default in admin.js if older content.json files won't have them.
+
+### CV download (`assets/js/cv.js`, `content.json` → `export`)
+
+A **CV** button in the top bar, the command menu, any `#cv` link and visiting `/#cv` open a panel. Three one-click buttons (ATS PDF, designed PDF, Word) and a Customize view: style (`ats`, `pro`, `site`), format (PDF, .docx, .txt), paper (A4, Letter), sections (tick and reorder), projects, details (highlights, tech, links), a live preview and a page count. Visitors' choices persist in localStorage `jak-cv-export`.
+
+- One data shape, four renderers: `buildCV()` turns content into `{ name, headline, contacts, sections }`; `toHTML` (preview and print), `toPDF`, `toDOCX`, `toText` read only that.
+- **ATS PDF** is written by hand (`toPDF`): Helvetica / Helvetica-Bold base-14 fonts in WinAnsiEncoding, one column, real text, link annotations. Characters outside WinAnsi are mapped (`WIN`, `SUBST`) or fall back to their base letter. It downloads directly, no dialog.
+- **Designed PDFs** (`pro`, `site`) print a hidden iframe; the visitor picks "Save as PDF". The page title is set to the file name so Chrome names the PDF. `site` has `@page { margin: 0 }` with `box-decoration-break: clone` padding so the dark background covers every page (page margins would print white).
+- **.docx** is a stored (uncompressed) zip written by `zip()`. Section titles use Heading 1, entries Heading 2, dates sit on a right tab stop. Word is strict about element order inside `w:rPr` / `w:pPr`; keep the order in `rPr()` / `p()`. Site design can't go to Word (the panel disables it).
+- Sources: Summary = `export.summary` or the About paragraphs; Experience and Education = Career items (an item is Education when `education: true`, or, if that's unset, when it has an "Education" tag); Projects = `projects` (only public repos get links, via `stateOf()`); Other projects = `archive`; Skills = Toolbox chips cards plus a Languages line from project languages. Sections hidden on the site are left out of the CV.
+- `export` fields: `show`, `label`, `title`, `intro`, `headline` (empty = hero eyebrow), `location`, `phone`, `website` (empty = this site), `summary`, `fileName`, `style`, `page`, `sections` (ticked by default, in order), `projects` (ticked by default; empty = all).
+- `CVExport.build(opts)` returns the CV data and `CVExport.render.{html,pdf,docx,text}` the renderers, for testing from the console or Node.
 
 ## Live data (fetched on every visit, `gh()` in `main.js`)
 
