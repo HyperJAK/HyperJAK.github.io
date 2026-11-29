@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found · James Abou Khalil</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#060608">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400&display=swap">
+  <style>
+    :root { --bg: #060608; --text: #ededf2; --muted: #a1a1ad; --dim: #63636f; --grad: linear-gradient(100deg, #ff7a1a, #ffb547 45%, #c4f542); color-scheme: dark; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh; min-height: 100svh; display: grid; place-items: center; padding: 32px 16px;
+      background: var(--bg); color: var(--text); font-family: "Geist", system-ui, sans-serif; text-align: center;
+      background-image: radial-gradient(rgba(255,255,255,.08) 1px, transparent 1px); background-size: 28px 28px;
+    }
+    body::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none;
+      background: radial-gradient(50% 45% at 50% 50%, rgba(255,122,26,.16), transparent 70%), radial-gradient(70% 70% at 50% 50%, transparent 40%, var(--bg));
+    }
+    main { position: relative; }
+    .code { font-size: clamp(120px, 28vw, 260px); font-weight: 700; line-height: .9; letter-spacing: -.06em; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .eyes { display: flex; justify-content: center; gap: 14px; margin-bottom: 28px; }
+    .eyes i { width: 26px; height: 26px; border-radius: 50%; border: 5px solid #c4f542; box-shadow: 0 0 18px rgba(196,245,66,.6); animation: look 4s ease-in-out infinite; }
+    @keyframes look { 0%, 30%, 100% { transform: none; } 40%, 55% { transform: translateX(-5px); } 65%, 80% { transform: translateX(5px); } 88% { transform: scaleY(.1); } }
+    h1 { margin-top: 18px; font-size: clamp(22px, 3vw, 30px); font-weight: 600; letter-spacing: -.02em; }
+    p { margin-top: 10px; color: var(--muted); }
+    .path { font-family: "Geist Mono", monospace; font-size: 13px; color: var(--dim); margin-top: 18px; word-break: break-all; }
+    a { display: inline-flex; align-items: center; gap: 10px; margin-top: 32px; height: 52px; padding: 0 26px; border-radius: 999px; background: var(--text); color: #09090b; font-weight: 500; text-decoration: none; transition: box-shadow .4s; }
+    a:hover { box-shadow: 0 12px 50px -8px rgba(255,122,26,.6); }
+    @media (prefers-reduced-motion: reduce) { .eyes i { animation: none; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="eyes" aria-hidden="true"><i></i><i></i></div>
+    <div class="code">404</div>
+    <h1>Nothing on the mesh by that name.</h1>
+    <p>Whatever you were looking for never made it to this device.</p>
+    <div class="path" id="path"></div>
+    <a href="/">Take me home →</a>
+  </main>
+  <script>document.getElementById("path").textContent = "$ cd " + location.pathname + "  # no such file or directory";</script>
+</body>
+</html>
