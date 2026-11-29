@@ -1,15 +1,15 @@
 {
   "site": {
     "name": "James Abou Khalil",
-    "shortName": "jak",
-    "title": "James Abou Khalil · Full-Stack Developer",
+    "shortName": "JAK",
+    "title": "James Abou Khalil · Software Engineer",
     "github": "HyperJAK",
     "repo": "HyperJAK.github.io",
     "linkedin": "https://www.linkedin.com/in/james-abou-khalil/",
     "email": "james.abou.khalil@gmail.com",
     "codingSince": "2021-09-01",
-    "description": "James Abou Khalil (JAK) is a full-stack developer building web apps, mobile apps, local AI tools and software that talks to hardware.",
-    "footerNote": "Hand-built with HTML, CSS & vanilla JS"
+    "description": "James Abou Khalil (JAK) is a software engineer building web apps, mobile apps, local AI tools and software that talks to hardware.",
+    "footerNote": "Portfolio"
   },
   "nav": {
     "showSearch": true,
@@ -653,6 +653,24 @@
       ],
       "links": [],
       "artPrev": "dashboard"
+    },
+    {
+      "id": "project-xdx4",
+      "name": "New project",
+      "visibility": "auto",
+      "repo": "",
+      "knownPublic": false,
+      "url": "",
+      "lang": "",
+      "size": "",
+      "art": "layers",
+      "cats": [],
+      "badge": "",
+      "badgeWarm": false,
+      "desc": "",
+      "highlights": [],
+      "tags": [],
+      "links": []
     }
   ],
   "archive": [
@@ -818,8 +836,8 @@
         "chips": [],
         "source": "portfolio",
         "repos": [],
-        "forks": false,
-        "max": 10,
+        "forks": true,
+        "max": 100,
         "exclude": [],
         "note": ""
       },
