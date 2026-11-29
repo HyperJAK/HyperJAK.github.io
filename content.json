@@ -142,7 +142,12 @@
       "badge": "Collaboration",
       "badgeWarm": true,
       "desc": "An Android app for the latest daily and weekly anime releases. Bookmark a show and get a push notification when a new episode drops. Being rewritten from scratch on a modern stack.",
-      "highlights": [],
+      "highlights": [
+        "Added AniList data so English titles show across Home, Schedule, All Shows, Bookmarks and alerts",
+        "Built the show details screen: Info, Cast & Staff and Episodes tabs, plus a paginated cast list",
+        "Built backup and restore: bookmarks saved as JSON to a folder you pick, with scheduled automatic backups",
+        "Covered the features with unit tests and Detekt checks"
+      ],
       "tags": [
         "Kotlin",
         "Jetpack Compose",
@@ -169,7 +174,11 @@
       "badge": "Work project",
       "badgeWarm": false,
       "desc": "A video management system for a facility's IP cameras: live streams and controls in the browser, on a Python API.",
-      "highlights": [],
+      "highlights": [
+        "Streams the facility’s IP cameras to the browser through a MediaMTX media server",
+        "FastAPI backend that manages the cameras and their streams",
+        "React and Vite dashboard with several live feeds on one screen"
+      ],
       "tags": [
         "React",
         "Vite",
@@ -194,7 +203,10 @@
       "badge": "Work project",
       "badgeWarm": false,
       "desc": "An Android app for delivery staff that prints receipts straight to a Bluetooth thermal printer.",
-      "highlights": [],
+      "highlights": [
+        "Prints receipts from the phone straight to a Bluetooth thermal printer",
+        "Built with Expo and React Native, shipped as an Android build for the team’s phones"
+      ],
       "tags": [
         "Expo",
         "React Native",
@@ -219,7 +231,12 @@
       "badge": "Internship · IDS Fintech",
       "badgeWarm": false,
       "desc": "A full-stack e-library built during my IDS Fintech internship: an ASP.NET Core API with dependency injection, the repository pattern and a code-first Entity Framework database with migrations and seeders, plus a Next.js front end for browsing, search and borrowing.",
-      "highlights": [],
+      "highlights": [
+        "ASP.NET Core API with the repository pattern for books, genres, authors, formats, users, subscriptions and sessions",
+        "Code-first database with migrations and seeders, which cut setup time by about 40%",
+        "Saved payment cards encrypted with AES-256",
+        "Next.js front end to search, browse by genre, borrow books and manage your profile"
+      ],
       "tags": [
         "ASP.NET Core",
         "Entity Framework",
@@ -255,7 +272,11 @@
       "badge": "ITXI selection project",
       "badgeWarm": false,
       "desc": "Angular app with a 7-day forecast for your location and product picks that match the weather, behind Firebase sign-in.",
-      "highlights": [],
+      "highlights": [
+        "7-day forecast for your location: temperature, wind, humidity and UV index",
+        "Suggests products that suit the current weather, each with a details view",
+        "Firebase sign-in with protected routes, persistent sessions and unit tests"
+      ],
       "tags": [
         "Angular",
         "Firebase Auth",
@@ -280,7 +301,11 @@
       "badge": "",
       "badgeWarm": false,
       "desc": "A .NET task management API on MySQL, documented with Swagger, with a Next.js and Tailwind front end on top.",
-      "highlights": [],
+      "highlights": [
+        "ASP.NET Core API on MySQL with about 40 endpoints for projects, tasks, subtasks, tags and users",
+        "Projects can be shared with other users, each with their own role",
+        "Next.js board with drag-and-drop task cards, labels and inline editing"
+      ],
       "tags": [
         ".NET",
         "MySQL",
@@ -304,7 +329,11 @@
       "badge": "",
       "badgeWarm": false,
       "desc": "Compares several AI search algorithms as they find a path to a destination. Packaged as a runnable Maven jar.",
-      "highlights": [],
+      "highlights": [
+        "Depth-first, breadth-first, best-first and A* search implemented side by side",
+        "JavaFX interface to run each algorithm and compare the paths they find",
+        "Packaged as a runnable jar with the Maven Shade plugin"
+      ],
       "tags": [
         "Java",
         "Search algorithms",
@@ -314,7 +343,7 @@
     },
     {
       "id": "secure-sign-in",
-      "name": "Secure Sign-in App",
+      "name": "Travel Booking App",
       "repo": "HyperJAK/MobileDevFinalProj-reactNative",
       "visibility": "auto",
       "knownPublic": true,
@@ -328,12 +357,19 @@
       ],
       "badge": "",
       "badgeWarm": false,
-      "desc": "A React web app and a React Native app sharing one Node.js server, with Auth0 sign-in (Google, Facebook, Apple) and layered protection for stored data.",
-      "highlights": [],
+      "desc": "A React Native (Expo) app and a React web app for finding flights and hotels and planning trips, on one shared Node.js server.",
+      "highlights": [
+        "Search flights and hotels, browse rooms and photos, and save trips",
+        "Sign in with Google, Facebook or Apple through Auth0, or with an account whose credentials are stored encrypted",
+        "Profile photo from the camera or gallery, location access and push notifications",
+        "Node.js and Express API on MySQL, shared by the mobile and web apps"
+      ],
       "tags": [
-        "React",
         "React Native",
+        "Expo",
+        "React",
         "Node.js",
+        "MySQL",
         "Auth0"
       ],
       "links": []
@@ -354,7 +390,11 @@
       "badge": "",
       "badgeWarm": false,
       "desc": "A Windows music player for local files, written in C# on top of the NAudio library.",
-      "highlights": [],
+      "highlights": [
+        "Plays local audio files through NAudio, with play, pause, next and previous",
+        "Playlists you can build and edit, with repeat for one song or the whole playlist",
+        "Custom WinForms controls (rounded and smooth-edged buttons and panels) for a cleaner look"
+      ],
       "tags": [
         "C#",
         "NAudio",
