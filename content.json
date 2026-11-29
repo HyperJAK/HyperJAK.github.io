@@ -96,7 +96,7 @@
   "projects": [
     {
       "id": "dropmesh",
-      "name": "dropmesh",
+      "name": "Dropmesh",
       "repo": "HyperJAK/dropmesh",
       "visibility": "auto",
       "knownPublic": false,
