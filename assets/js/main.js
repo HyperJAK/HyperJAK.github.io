@@ -230,6 +230,47 @@
   <text x="8" y="82">00:58</text>
   <text x="212" y="82" text-anchor="end">03:41</text>
 </svg>`,
+
+    dashboard: `
+<svg class="art-svg icon-art wide-art dash-art" viewBox="0 0 260 172" aria-hidden="true">
+  <rect class="bg" x="4" y="4" width="252" height="164" rx="12"/>
+  <rect class="s" x="4" y="4" width="252" height="164" rx="12"/>
+  <path class="d" d="M4 24h252M60 24v144"/>
+  <circle class="f" cx="16" cy="14" r="3"/><circle class="f" cx="26" cy="14" r="3"/><circle class="f" cx="36" cy="14" r="3"/>
+  <rect class="f" x="96" y="10" width="100" height="8" rx="4"/>
+  <circle class="d" cx="22" cy="40" r="7"/><rect class="f" x="34" y="37" width="18" height="6" rx="3"/>
+  <rect x="12" y="56" width="40" height="10" rx="5" fill="rgba(168,85,247,.28)"/>
+  <rect class="f" x="12" y="73" width="34" height="6" rx="3"/><rect class="f" x="12" y="87" width="40" height="6" rx="3"/>
+  <rect class="f" x="12" y="101" width="28" height="6" rx="3"/><rect class="f" x="12" y="115" width="36" height="6" rx="3"/>
+  <rect class="chip" x="70" y="34" width="54" height="30" rx="7"/>
+  <rect class="chip" x="130" y="34" width="54" height="30" rx="7"/>
+  <rect class="chip" x="190" y="34" width="56" height="30" rx="7"/>
+  <rect class="f" x="77" y="41" width="22" height="4" rx="2"/><text class="t-l" x="77" y="58">1,284</text>
+  <rect class="f" x="137" y="41" width="26" height="4" rx="2"/><text class="t-o" x="137" y="58">+18%</text>
+  <rect class="f" x="197" y="41" width="18" height="4" rx="2"/><text class="t-l" x="197" y="58">99.9%</text>
+  <rect class="chip" x="70" y="72" width="114" height="88" rx="8"/>
+  <path d="M78 146 96 128 112 134 130 110 148 118 166 92 176 96V152H78Z" fill="url(#g-accent)" opacity=".14"/>
+  <path class="s" d="M78 146 96 128 112 134 130 110 148 118 166 92 176 96"/>
+  <circle class="fl blink" cx="166" cy="92" r="3.2"/>
+  <rect class="chip" x="190" y="72" width="56" height="88" rx="8"/>
+  <rect x="198" y="120" width="8" height="32" rx="2" fill="url(#g-c3)"/>
+  <rect x="210" y="104" width="8" height="48" rx="2" fill="url(#g-c1)"/>
+  <rect x="222" y="128" width="8" height="24" rx="2" fill="url(#g-c4)"/>
+  <rect x="234" y="92" width="8" height="60" rx="2" fill="url(#g-c2)"/>
+</svg>`,
+  };
+
+  // Illustrations uploaded in the editor live in content.json → illustrations and are
+  // referenced as "u:<id>". They render as <img> so their own styles and ids can't leak
+  // into the page, and any script inside them never runs.
+  const CUSTOM_ART = new Map((C.illustrations || []).filter((a) => a && a.svg).map((a) => [a.id, a]));
+  const artHTML = (key) => {
+    if (key && key.startsWith("u:")) {
+      const a = CUSTOM_ART.get(key.slice(2));
+      if (a)
+        return `<img class="art-img fit-${esc(a.fit || "wide")}" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(a.svg)}" alt="" decoding="async">`;
+    }
+    return ART[key] || ART.layers;
   };
 
   /* ------------------------------------------------------------ rendering */
@@ -372,7 +413,7 @@
       <span class="arrow" aria-hidden="true"${st.href ? "" : " hidden"}>${I.right}</span>
     </span>
   </div>
-  <div class="card-art">${ART[p.art] || ART.layers}</div>
+  <div class="card-art">${artHTML(p.art)}</div>
   <div class="card-body">
     ${p.badge ? `<span class="badge${p.badgeWarm ? " warm" : ""}">${esc(p.badge)}</span>` : ""}
     <h3>${esc(p.name)}</h3>

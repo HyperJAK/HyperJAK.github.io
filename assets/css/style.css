@@ -513,6 +513,20 @@ kbd {
 .wide-art { width: min(340px, 90%); }
 .phone-art { width: min(240px, 90%); max-height: 330px; }
 .card:hover .icon-art { transform: translateY(-4px) scale(1.05); }
+.dash-art { width: min(300px, 92%); }
+.card.xl .dash-art { width: min(460px, 92%); }
+
+/* Uploaded illustrations (content.json → illustrations), shown as images. */
+.art-img {
+  position: relative; display: block; height: auto; max-width: 100%; object-fit: contain;
+  filter: drop-shadow(0 0 22px rgba(168, 85, 247, 0.22));
+  transition: transform 0.7s var(--ease);
+}
+.art-img.fit-icon { width: min(150px, 62%); max-height: 150px; }
+.art-img.fit-wide { width: min(340px, 90%); max-height: 220px; }
+.art-img.fit-full { width: 100%; max-height: 320px; }
+.card.xl .art-img.fit-full, .card.xl .art-img.fit-wide { max-width: 560px; max-height: 320px; }
+.card:hover .art-img { transform: translateY(-4px) scale(1.04); }
 
 /* ---------- Archive ---------- */
 

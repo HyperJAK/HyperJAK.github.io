@@ -10,7 +10,9 @@
   const TOKEN_KEY = "jak-admin-token";
   const REPO_KEY = "jak-admin-repo";
 
-  const ART_KEYS = ["mesh", "phone", "camera", "receipt", "api", "weather", "layers", "network", "lock", "wave"];
+  const ART_KEYS = ["mesh", "phone", "camera", "receipt", "api", "weather", "layers", "network", "lock", "wave", "dashboard"];
+  const FITS = [["icon", "Icon (small, centred)"], ["wide", "Wide (medium)"], ["full", "Full width"]];
+  const MAX_SVG_KB = 300;
   const ICON_KEYS = ["server", "phone", "cloud", "chart", "chip", "compass", "code", "database", "brain", "tool"];
   const SIZES = [["", "Small (1×1)"], ["wide", "Wide (2×1)"], ["tall", "Tall (1×2)"], ["xl", "Large (2×2)"]];
   const EVENT_TYPES = { push: "Pushes", create: "New repos & branches", release: "Releases", pr: "Pull requests", issue: "Issues", star: "Stars I give", fork: "Forks", public: "Repos made public" };
@@ -549,7 +551,7 @@
       moveItem(drag.arr, drag.index, cfg.arr, cfg.arr.length, cfg);
     });
 
-    const add = h("button", {
+    const add = !cfg.make ? null : h("button", {
       type: "button",
       class: "add",
       onclick: () => {
@@ -591,8 +593,9 @@
           class: "tool danger",
           title: "Delete",
           onclick: () => {
-            if (!confirm(`Delete “${cfg.title(it) || "this item"}”?`)) return;
+            if (!confirm(cfg.deleteMessage ? cfg.deleteMessage(it) : `Delete “${cfg.title(it) || "this item"}”?`)) return;
             arr.splice(i, 1);
+            if (cfg.onDelete) cfg.onDelete(it);
             changed();
             render();
           },
@@ -655,6 +658,7 @@
     { id: "hero", label: "Hero" },
     { id: "marquee", label: "Scrolling strip" },
     { id: "work", label: "Things I've built", items: () => [...doc.projects.map((p) => [p.id, p.name]), ...doc.archive.map((a) => [a.id, a.name + " (archive)"])] },
+    { id: "illustrations", label: "Illustrations", items: () => (doc.illustrations || []).map((a) => [a.id, a.name]) },
     { id: "stack", label: "Toolbox", items: () => doc.stack.cards.map((c) => [c.id, c.title]) },
     { id: "career", label: "Career", items: () => doc.career.items.map((x) => [x.id, x.org || x.role]) },
     { id: "about", label: "About", items: () => (doc.about.stats || []).map((x) => [x.id, "Stat: " + x.label]) },
@@ -669,6 +673,7 @@
     d.about.stats = d.about.stats || [];
     d.hero.buttons = d.hero.buttons || [];
     d.contact.buttons = d.contact.buttons || [];
+    d.illustrations = d.illustrations || [];
     return d;
   }
 
@@ -694,6 +699,14 @@
     );
   }
 
+  // Links inside hints can jump to another section: <a data-go="illustrations">.
+  $("#editor").addEventListener("click", (e) => {
+    const a = e.target.closest("[data-go]");
+    if (!a) return;
+    e.preventDefault();
+    go(a.dataset.go);
+  });
+
   function go(id, itemId) {
     section = id;
     if (itemId) open.add(itemId);
@@ -707,7 +720,7 @@
     const ed = $("#editor");
     const y = ed.scrollTop;
     ed.innerHTML = "";
-    const R = { site: sSite, hero: sHero, marquee: sMarquee, work: sWork, stack: sStack, career: sCareer, about: sAbout, activity: sActivity, contact: sContact }[section];
+    const R = { site: sSite, hero: sHero, marquee: sMarquee, work: sWork, illustrations: sIllustrations, stack: sStack, career: sCareer, about: sAbout, activity: sActivity, contact: sContact }[section];
     ed.append(...[R()].flat(Infinity).filter(Boolean));
     ed.scrollTop = y;
   }
@@ -881,6 +894,8 @@
 
   function projectBody(p, refresh, featured) {
     projectDefaults(p);
+    // Not saved (non-enumerable): the drawing the dropdown showed before the last change.
+    if (p._lastArt === undefined) Object.defineProperty(p, "_lastArt", { value: p.art, writable: true, enumerable: false, configurable: true });
     const filters = doc.work.filters || [];
     return [
       row(text(p, "name", "Title", { onInput: refresh }), text(p, "lang", "Language", { placeholder: "Filled from GitHub if empty" })),
@@ -896,7 +911,14 @@
             chips(p, "tags", "Tech tags"),
             row(text(p, "badge", "Badge", { placeholder: "e.g. v0.3 · private beta, Collaboration" }), h("div", { class: "field end" }, check(p, "badgeWarm", "Highlight the badge"))),
             multi(p, "cats", "Filters", filters.map((f) => [f.id, f.label])),
-            row(select(p, "size", "Card size", SIZES), select(p, "art", "Illustration", ART_KEYS.map((k) => [k, k]))),
+            row(select(p, "size", "Card size", SIZES), select(p, "art", "Illustration", artOptions(), {
+              // Remember the last built-in drawing, so deleting an upload restores it.
+              onChange: (v) => {
+                const last = p._lastArt ?? "layers";
+                if (!v.startsWith("u:")) p.artPrev = v;
+                else if (!String(last).startsWith("u:")) p.artPrev = last;
+                p._lastArt = v;
+              }, hint: 'Upload your own under <a href="#" data-go="illustrations">Illustrations</a>.' })),
             linksEditor(p),
           ]
         : null,
@@ -1110,6 +1132,216 @@
         addLabel: "Add a stat",
         empty: "No stats shown.",
       }),
+    ];
+  }
+
+  /* ------------------------------------------------------ illustrations */
+
+  // Built-in drawings plus every uploaded SVG ("u:<id>"), for the project dropdown.
+  const artOptions = () => [
+    ...ART_KEYS.map((k) => [k, k]),
+    ...(doc.illustrations || []).map((a) => ["u:" + a.id, "Uploaded: " + (a.name || a.id)]),
+  ];
+
+  const svgDataUrl = (svg) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  const kb = (s) => Math.ceil(new Blob([s]).size / 1024);
+
+  // Check that the text is an SVG and strip anything that could run code or load other
+  // files. The site shows uploads as <img>, which never runs scripts, so this is a second line.
+  function cleanSvg(text) {
+    const doc2 = new DOMParser().parseFromString(String(text || "").trim(), "image/svg+xml");
+    const svg = doc2.documentElement;
+    if (!svg || svg.nodeName.toLowerCase() !== "svg" || doc2.getElementsByTagName("parsererror").length)
+      throw new Error("That isn't a valid SVG file.");
+    svg.querySelectorAll("script, foreignObject, iframe, object, embed").forEach((n) => n.remove());
+    svg.querySelectorAll("*").forEach((el) => {
+      [...el.attributes].forEach((a) => {
+        const name = a.name.toLowerCase();
+        const v = a.value.trim().toLowerCase();
+        if (name.startsWith("on")) el.removeAttribute(a.name);
+        else if ((name === "href" || name === "xlink:href") && !(v.startsWith("#") || v.startsWith("data:image/"))) el.removeAttribute(a.name);
+      });
+    });
+    [...svg.attributes].forEach((a) => a.name.toLowerCase().startsWith("on") && svg.removeAttribute(a.name));
+    // An <img> needs a viewBox (or a size) to scale; build one from width/height if missing.
+    if (!svg.getAttribute("viewBox")) {
+      const w = parseFloat(svg.getAttribute("width"));
+      const hgt = parseFloat(svg.getAttribute("height"));
+      if (w && hgt) svg.setAttribute("viewBox", `0 0 ${w} ${hgt}`);
+    }
+    if (!svg.getAttribute("xmlns")) svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    svg.removeAttribute("width");
+    svg.removeAttribute("height");
+    const out = new XMLSerializer().serializeToString(svg);
+    if (kb(out) > MAX_SVG_KB) throw new Error(`That SVG is ${kb(out)} KB. Keep illustrations under ${MAX_SVG_KB} KB (simplify it or export it with fewer points).`);
+    return out;
+  }
+
+  function addIllustration(name, text) {
+    const svg = cleanSvg(text);
+    const base = String(name || "illustration").replace(/\.svg$/i, "").trim() || "Illustration";
+    const it = { id: uid(base), name: base, fit: "wide", svg };
+    doc.illustrations.push(it);
+    open.add(it.id);
+    return it;
+  }
+
+  const usedBy = (a) => [...doc.projects, ...doc.archive].filter((p) => p.art === "u:" + a.id);
+
+  function sIllustrations() {
+    doc.illustrations = doc.illustrations || [];
+    const file = h("input", { type: "file", accept: ".svg,image/svg+xml", multiple: true, hidden: true });
+    file.addEventListener("change", async () => {
+      const added = [];
+      for (const f of file.files) {
+        try {
+          added.push(addIllustration(f.name, await f.text()).name);
+        } catch (err) {
+          toast(`${f.name}: ${err.message}`, true);
+        }
+      }
+      if (added.length) {
+        changed();
+        render();
+        toast(`Added ${added.join(", ")}. Pick it in a project's Illustration dropdown.`);
+      }
+    });
+    const paste = h("textarea", { rows: 4, placeholder: "<svg viewBox=\"0 0 200 120\" …>…</svg>", spellcheck: "false", class: "code" });
+    const pasteName = h("input", { type: "text", placeholder: "Name, e.g. Admin dashboard" });
+    const drop = h(
+      "div",
+      { class: "dropzone" },
+      h("p", {}, h("b", {}, "Drop SVG files here"), " or ", h("button", { type: "button", class: "linkish", onclick: () => file.click() }, "choose files")),
+      h("small", {}, `Up to ${MAX_SVG_KB} KB each. Scripts and external links are removed.`),
+      file
+    );
+    drop.addEventListener("dragover", (e) => {
+      if ([...(e.dataTransfer?.types || [])].includes("Files")) {
+        e.preventDefault();
+        drop.classList.add("over");
+      }
+    });
+    drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+    drop.addEventListener("drop", async (e) => {
+      if (!e.dataTransfer?.files?.length) return;
+      e.preventDefault();
+      drop.classList.remove("over");
+      const added = [];
+      for (const f of e.dataTransfer.files) {
+        if (!/\.svg$/i.test(f.name) && f.type !== "image/svg+xml") {
+          toast(`${f.name} isn't an SVG.`, true);
+          continue;
+        }
+        try {
+          added.push(addIllustration(f.name, await f.text()).name);
+        } catch (err) {
+          toast(`${f.name}: ${err.message}`, true);
+        }
+      }
+      if (added.length) {
+        changed();
+        render();
+        toast(`Added ${added.join(", ")}.`);
+      }
+    });
+
+    return [
+      ...head("Illustrations", "Upload your own SVGs. Each one is added to the Illustration dropdown of every project under Things I've built."),
+      drop,
+      group(
+        "Or paste SVG code",
+        wrap("Name", pasteName),
+        wrap("SVG code", paste),
+        h("button", {
+          type: "button",
+          class: "btn small primary",
+          onclick: () => {
+            try {
+              addIllustration(pasteName.value || "Pasted illustration", paste.value);
+              changed();
+              render();
+              toast("Added. Pick it in a project's Illustration dropdown.");
+            } catch (err) {
+              toast(err.message, true);
+            }
+          },
+        }, "Add illustration")
+      ),
+      h("h3", {}, "Your illustrations"),
+      itemList({
+        arr: doc.illustrations,
+        group: "illustrations",
+        title: (a) => a.name,
+        meta: (a) => {
+          const n = usedBy(a).length;
+          return `${(FITS.find(([k]) => k === a.fit) || FITS[1])[1].split(" ")[0]} · ${kb(a.svg || "")} KB · ${n ? `used by ${n}` : "not used yet"}`;
+        },
+        body: (a, refresh) => {
+          const img = h("img", { class: "art-preview-img", src: svgDataUrl(a.svg), alt: "" });
+          const users = usedBy(a);
+          return [
+            h("div", { class: "art-preview fit-" + (a.fit || "wide") }, img),
+            row(text(a, "name", "Name", { onInput: refresh }), select(a, "fit", "Size on the card", FITS, { rerender: true })),
+            h(
+              "div",
+              { class: "field" },
+              h("span", {}, "Use it on"),
+              h(
+                "div",
+                { class: "pills" },
+                doc.projects.map((p) => {
+                  const on = p.art === "u:" + a.id;
+                  return h("button", {
+                    type: "button",
+                    class: "pill",
+                    "aria-pressed": String(on),
+                    title: on ? "Click to go back to a built-in drawing" : "Use this illustration on " + p.name,
+                    onclick: () => {
+                      // Remember the built-in drawing so switching back restores it.
+                      if (!on && !String(p.art || "").startsWith("u:")) p.artPrev = p.art;
+                      p.art = on ? p.artPrev || "layers" : "u:" + a.id;
+                      changed();
+                      render();
+                    },
+                  }, p.name);
+                })
+              ),
+              h("small", {}, users.length ? `Shown on ${users.map((p) => p.name).join(", ")}.` : "Click a project to put this illustration on its card.")
+            ),
+            h("div", { class: "row-actions" },
+              h("button", {
+                type: "button",
+                class: "btn small ghost",
+                onclick: async () => {
+                  const pick = h("input", { type: "file", accept: ".svg,image/svg+xml" });
+                  pick.addEventListener("change", async () => {
+                    try {
+                      a.svg = cleanSvg(await pick.files[0].text());
+                      changed();
+                      render();
+                      toast("Replaced. Every card using it updates.");
+                    } catch (err) {
+                      toast(err.message, true);
+                    }
+                  });
+                  pick.click();
+                },
+              }, "Replace file"),
+              h("a", { class: "btn small ghost", href: svgDataUrl(a.svg), download: (a.name || "illustration") + ".svg" }, "Download")
+            ),
+          ];
+        },
+        make: null,
+        addLabel: null,
+        empty: "No uploads yet. Drop an SVG above.",
+        deleteMessage: (a) => {
+          const n = usedBy(a).length;
+          return `Delete “${a.name}”?${n ? ` ${n} project${n > 1 ? "s use" : " uses"} it and will switch to a built-in drawing.` : ""}`;
+        },
+        onDelete: (a) => usedBy(a).forEach((p) => (p.art = p.artPrev || "layers")),
+      }),
+      h("h3", {}, "Built-in drawings"),
+      h("p", { class: "muted small" }, `${ART_KEYS.join(", ")}. These follow the site's colours automatically.`),
     ];
   }
 
