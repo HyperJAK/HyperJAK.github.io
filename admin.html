@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edit portfolio</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#060608">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body>
+  <!-- ============================== SIGN IN ============================== -->
+  <main id="login" class="login" hidden>
+    <form class="login-box" id="login-form" autocomplete="off">
+      <img class="login-avatar" id="login-avatar" src="assets/img/favicon.svg" alt="" width="64" height="64">
+      <h1>Edit your portfolio</h1>
+      <p class="muted">
+        GitHub Pages has no server, so this editor signs in with a GitHub token and saves by committing
+        <code>content.json</code> to your repo. GitHub checks the token, so only an account that can push to the repo can publish.
+      </p>
+
+      <label class="field">
+        <span>Repository</span>
+        <input id="repo-input" type="text" placeholder="HyperJAK/HyperJAK.github.io" required spellcheck="false">
+      </label>
+      <label class="field">
+        <span>GitHub token</span>
+        <input id="token-input" type="password" placeholder="github_pat_…" required spellcheck="false">
+        <small>A <a id="token-link" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">fine-grained token</a>:
+          repository access <b>only this repo</b>, permission <b>Contents: Read and write</b>. Nothing else.</small>
+      </label>
+      <label class="check"><input id="remember" type="checkbox" checked><span>Keep me signed in on this device</span></label>
+
+      <p class="error" id="login-error" hidden></p>
+      <button class="btn primary wide" type="submit" id="login-btn">Sign in</button>
+      <a class="muted small" href="./">← Back to the site</a>
+    </form>
+  </main>
+
+  <!-- ============================== EDITOR ============================== -->
+  <div id="app" class="app" hidden>
+    <header class="bar">
+      <a class="brand" href="./" target="_blank" rel="noopener" title="Open the live site">
+        <img id="me-avatar" src="assets/img/favicon.svg" alt="" width="28" height="28">
+        <span>Portfolio editor</span>
+      </a>
+      <span class="status" id="status">All changes published</span>
+      <div class="bar-actions">
+        <div class="seg" role="group" aria-label="Preview size">
+          <button type="button" data-device="desktop" aria-pressed="true" title="Desktop preview">Desktop</button>
+          <button type="button" data-device="mobile" aria-pressed="false" title="Phone preview">Phone</button>
+          <button type="button" data-device="off" aria-pressed="false" title="Hide preview">Hide</button>
+        </div>
+        <button class="btn ghost" type="button" id="discard-btn" disabled>Discard</button>
+        <button class="btn primary" type="button" id="publish-btn" disabled>Publish</button>
+        <button class="btn ghost icon" type="button" id="signout-btn" title="Sign out">⎋</button>
+      </div>
+    </header>
+
+    <div class="banner" id="draft-banner" hidden>
+      <span>You have unpublished changes from last time.</span>
+      <button class="btn small primary" type="button" id="restore-btn">Restore them</button>
+      <button class="btn small ghost" type="button" id="drop-draft-btn">Throw away</button>
+    </div>
+
+    <div class="layout" id="layout">
+      <aside class="side" id="side" aria-label="Sections"></aside>
+      <main class="editor" id="editor"></main>
+      <section class="preview" id="preview" aria-label="Live preview">
+        <div class="preview-frame-wrap"><iframe id="preview-frame" title="Preview of the site with your changes"></iframe></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>

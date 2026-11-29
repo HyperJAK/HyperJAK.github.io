@@ -1,0 +1,1005 @@
+/* Portfolio editor. Edits content.json and publishes it by committing through the GitHub API.
+   No server: the GitHub token is the login, and GitHub decides whether it may write. */
+(() => {
+  "use strict";
+
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+  const API = "https://api.github.com";
+  const DRAFT_KEY = "jak-portfolio-draft"; // read by index.html?draft for the preview
+  const TOKEN_KEY = "jak-admin-token";
+  const REPO_KEY = "jak-admin-repo";
+
+  const ART_KEYS = ["mesh", "phone", "camera", "receipt", "api", "weather", "layers", "network", "lock", "wave"];
+  const ICON_KEYS = ["server", "phone", "cloud", "chart", "chip", "compass", "code", "database", "brain", "tool"];
+  const SIZES = [["", "Small (1×1)"], ["wide", "Wide (2×1)"], ["tall", "Tall (1×2)"], ["xl", "Large (2×2)"]];
+
+  let token = null;
+  let repo = null; // "owner/name"
+  let branch = "main";
+  let user = null;
+  let doc = null; // the content being edited
+  let baseStr = ""; // JSON of the last published version
+  let sha = null; // blob sha of content.json, needed to update it
+  let section = "hero";
+  let myRepos = []; // for the repo autocomplete
+  const open = new Set(); // ids of expanded items
+
+  /* ------------------------------------------------------------- helpers */
+
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v == null || v === false) continue;
+      if (k === "class") el.className = v;
+      else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+      else if (k === "html") el.innerHTML = v;
+      else el.setAttribute(k, v === true ? "" : v);
+    }
+    for (const kid of kids.flat(Infinity)) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : document.createTextNode(kid));
+    return el;
+  }
+
+  const toast = (msg, bad) => {
+    const el = $("#toast");
+    el.textContent = msg;
+    el.classList.toggle("bad", !!bad);
+    el.classList.add("show");
+    clearTimeout(toast.t);
+    toast.t = setTimeout(() => el.classList.remove("show"), bad ? 6000 : 3200);
+  };
+
+  const slug = (s) =>
+    String(s || "item")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || "item";
+  const uid = (s) => `${slug(s)}-${Math.random().toString(36).slice(2, 6)}`;
+
+  const fullName = (r) =>
+    String(r || "")
+      .trim()
+      .replace(/^https?:\/\/(www\.)?github\.com\//i, "")
+      .replace(/\.git$/i, "")
+      .replace(/\/+$/, "")
+      .split("/")
+      .slice(0, 2)
+      .join("/");
+
+  const b64enc = (str) => {
+    const bytes = new TextEncoder().encode(str);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  };
+  const b64dec = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
+
+  async function api(path, opts = {}) {
+    const res = await fetch(API + path, {
+      ...opts,
+      headers: {
+        Accept: "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(opts.headers || {}),
+      },
+      cache: "no-store",
+    });
+    const body = res.status === 204 ? null : await res.json().catch(() => null);
+    if (!res.ok) {
+      const err = new Error((body && body.message) || `GitHub answered ${res.status}`);
+      err.status = res.status;
+      throw err;
+    }
+    return body;
+  }
+
+  /* ------------------------------------------------------------- sign in */
+
+  async function boot() {
+    let pub = null;
+    try {
+      pub = await (await fetch("content.json?v=" + Date.now(), { cache: "no-store" })).json();
+    } catch {}
+    const guess = pub && pub.site ? `${pub.site.github}/${pub.site.repo}` : "";
+    $("#repo-input").value = localStorage.getItem(REPO_KEY) || guess;
+    if (pub && pub.site) $("#login-avatar").src = `https://github.com/${pub.site.github}.png?size=128`;
+    const name = (pub && pub.site && pub.site.repo) || "";
+    $("#token-link").href =
+      "https://github.com/settings/personal-access-tokens/new?name=" +
+      encodeURIComponent("Portfolio editor") +
+      "&description=" +
+      encodeURIComponent("Edits content.json of " + name) +
+      "&expires_in=365&contents=write";
+
+    const saved = sessionStorage.getItem(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY);
+    if (saved) {
+      token = saved;
+      repo = fullName($("#repo-input").value);
+      try {
+        await signIn();
+        return;
+      } catch (err) {
+        forget();
+        showLogin(err.message);
+        return;
+      }
+    }
+    showLogin();
+  }
+
+  function showLogin(msg) {
+    $("#app").hidden = true;
+    $("#login").hidden = false;
+    const e = $("#login-error");
+    e.hidden = !msg;
+    e.textContent = msg || "";
+    $("#token-input").focus();
+  }
+
+  function forget() {
+    token = null;
+    sessionStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(TOKEN_KEY);
+  }
+
+  $("#login-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = $("#login-btn");
+    btn.disabled = true;
+    btn.textContent = "Checking with GitHub…";
+    token = $("#token-input").value.trim();
+    repo = fullName($("#repo-input").value);
+    try {
+      await signIn();
+      (($("#remember").checked) ? localStorage : sessionStorage).setItem(TOKEN_KEY, token);
+      localStorage.setItem(REPO_KEY, repo);
+      $("#token-input").value = "";
+    } catch (err) {
+      token = null;
+      showLogin(err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Sign in";
+    }
+  });
+
+  async function signIn() {
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) throw new Error("Repository should look like owner/name.");
+    try {
+      user = await api("/user");
+    } catch (err) {
+      throw new Error(err.status === 401 ? "GitHub didn't accept that token." : err.message);
+    }
+    let r;
+    try {
+      r = await api(`/repos/${repo}`);
+    } catch (err) {
+      throw new Error(err.status === 404 ? `Can't see ${repo}. Check the name and that the token has access to it.` : err.message);
+    }
+    if (!r.permissions || !r.permissions.push) throw new Error(`@${user.login} can't write to ${repo}.`);
+    branch = r.default_branch;
+    repo = r.full_name;
+    await loadRemote();
+    if (doc.site && doc.site.github && doc.site.github.toLowerCase() !== user.login.toLowerCase())
+      throw new Error(`This editor only accepts @${doc.site.github}. You're signed in as @${user.login}.`);
+    showEditor();
+    loadMyRepos();
+  }
+
+  async function loadRemote() {
+    let f;
+    try {
+      f = await api(`/repos/${repo}/contents/content.json?ref=${encodeURIComponent(branch)}`);
+    } catch (err) {
+      throw new Error(err.status === 404 ? `${repo} has no content.json on ${branch}.` : err.message);
+    }
+    sha = f.sha;
+    const remote = JSON.parse(b64dec(f.content));
+    baseStr = JSON.stringify(remote);
+    doc = remote;
+  }
+
+  async function loadMyRepos() {
+    try {
+      const list = await api("/user/repos?per_page=100&affiliation=owner,collaborator&sort=pushed");
+      myRepos = list.map((r) => ({ fn: r.full_name, priv: r.private, lang: r.language, desc: r.description }));
+      const dl = $("#repo-list") || document.body.appendChild(h("datalist", { id: "repo-list" }));
+      dl.innerHTML = "";
+      myRepos.forEach((r) => dl.append(h("option", { value: r.fn }, r.priv ? "private" : r.lang || "")));
+    } catch {}
+  }
+
+  $("#signout-btn").addEventListener("click", () => {
+    if (isDirty() && !confirm("Sign out? Your unpublished changes stay saved as a draft on this device.")) return;
+    forget();
+    location.reload();
+  });
+
+  /* -------------------------------------------------------------- editor */
+
+  function showEditor() {
+    $("#login").hidden = true;
+    $("#app").hidden = false;
+    $("#me-avatar").src = user.avatar_url;
+    $("#me-avatar").title = "@" + user.login;
+    const draft = localStorage.getItem(DRAFT_KEY);
+    let draftStr = null;
+    try {
+      draftStr = draft ? JSON.stringify(JSON.parse(draft)) : null;
+    } catch {}
+    if (draftStr && draftStr !== baseStr) $("#draft-banner").hidden = false;
+    else localStorage.setItem(DRAFT_KEY, baseStr);
+    render();
+    updateStatus();
+    reloadPreview();
+  }
+
+  $("#restore-btn").addEventListener("click", () => {
+    doc = JSON.parse(localStorage.getItem(DRAFT_KEY));
+    $("#draft-banner").hidden = true;
+    render();
+    changed();
+  });
+  $("#drop-draft-btn").addEventListener("click", () => {
+    localStorage.setItem(DRAFT_KEY, baseStr);
+    $("#draft-banner").hidden = true;
+    reloadPreview();
+  });
+
+  const isDirty = () => doc && JSON.stringify(doc) !== baseStr;
+
+  function updateStatus() {
+    const dirty = isDirty();
+    $("#status").textContent = dirty ? "Unpublished changes · saved on this device" : "All changes published";
+    $("#status").classList.toggle("dirty", dirty);
+    $("#publish-btn").disabled = !dirty;
+    $("#discard-btn").disabled = !dirty;
+  }
+
+  let saveT, previewT;
+  function changed() {
+    updateStatus();
+    clearTimeout(saveT);
+    saveT = setTimeout(() => localStorage.setItem(DRAFT_KEY, JSON.stringify(doc)), 200);
+    clearTimeout(previewT);
+    previewT = setTimeout(reloadPreview, 700);
+    renderSide();
+  }
+
+  addEventListener("beforeunload", (e) => {
+    if (isDirty()) {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(doc));
+      e.preventDefault();
+    }
+  });
+
+  $("#discard-btn").addEventListener("click", () => {
+    if (!confirm("Throw away every change since the last publish?")) return;
+    doc = JSON.parse(baseStr);
+    localStorage.setItem(DRAFT_KEY, baseStr);
+    render();
+    changed();
+  });
+
+  $("#publish-btn").addEventListener("click", publish);
+  async function publish() {
+    const problems = validate();
+    if (problems.length) return toast(problems[0], true);
+    const btn = $("#publish-btn");
+    btn.disabled = true;
+    btn.textContent = "Publishing…";
+    const body = JSON.stringify(doc, null, 2) + "\n";
+    try {
+      const res = await api(`/repos/${repo}/contents/content.json`, {
+        method: "PUT",
+        body: JSON.stringify({ message: "Update portfolio content", content: b64enc(body), sha, branch }),
+      });
+      sha = res.content.sha;
+      baseStr = JSON.stringify(doc);
+      localStorage.setItem(DRAFT_KEY, baseStr);
+      toast("Published. The live site updates in about a minute.");
+    } catch (err) {
+      if (err.status === 409 || err.status === 422)
+        toast("content.json changed on GitHub since you opened the editor. Your edits are kept as a draft: reload to merge them.", true);
+      else toast("Couldn't publish: " + err.message, true);
+    } finally {
+      btn.textContent = "Publish";
+      updateStatus();
+    }
+  }
+
+  function validate() {
+    const out = [];
+    const ids = new Set();
+    for (const it of [...doc.projects, ...doc.archive, ...doc.stack.cards, ...doc.career.items]) {
+      if (!it.id || ids.has(it.id)) it.id = uid(it.name || it.title || it.role);
+      ids.add(it.id);
+    }
+    [...doc.projects, ...doc.archive].forEach((p) => {
+      if (!String(p.name || "").trim()) out.push("Every project needs a name.");
+    });
+    if ((doc.about.orbit || "").length > 40) out.push("The rotating badge text in About is too long (keep it under 38 characters).");
+    return out;
+  }
+
+  /* -------------------------------------------------------------- preview */
+
+  const frame = $("#preview-frame");
+  function reloadPreview() {
+    if ($("#layout").classList.contains("no-preview")) return;
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(doc));
+    let y = 0;
+    try {
+      y = frame.contentWindow.scrollY;
+    } catch {}
+    frame.onload = () => {
+      try {
+        frame.contentWindow.scrollTo({ top: y, behavior: "instant" });
+      } catch {}
+    };
+    frame.src = "index.html?draft&t=" + Date.now();
+  }
+
+  $$("[data-device]").forEach((b) =>
+    b.addEventListener("click", () => {
+      $$("[data-device]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      const d = b.dataset.device;
+      $("#layout").classList.toggle("no-preview", d === "off");
+      $("#preview").classList.toggle("mobile", d === "mobile");
+      if (d !== "off") reloadPreview();
+    })
+  );
+
+  /* ------------------------------------------------------- field builders */
+
+  function wrap(label, control, hint) {
+    return h("label", { class: "field" }, h("span", {}, label), control, hint ? h("small", { html: hint }) : null);
+  }
+
+  function text(obj, key, label, o = {}) {
+    const input = o.multiline ? h("textarea", { rows: o.rows || 3 }) : h("input", { type: o.type || "text" });
+    input.value = obj[key] ?? "";
+    if (o.placeholder) input.placeholder = o.placeholder;
+    if (o.list) input.setAttribute("list", o.list);
+    input.spellcheck = !o.code;
+    input.addEventListener("input", () => {
+      obj[key] = input.value;
+      o.onInput && o.onInput(input.value);
+      changed();
+    });
+    if (o.onChange) input.addEventListener("change", () => o.onChange(input.value, input));
+    const el = wrap(label, input, o.hint);
+    if (o.max) {
+      const n = h("small", { class: "count" });
+      const upd = () => {
+        n.textContent = `${input.value.length} / ${o.max}`;
+        n.classList.toggle("over", input.value.length > o.max);
+      };
+      input.addEventListener("input", upd);
+      upd();
+      el.append(n);
+    }
+    return el;
+  }
+
+  function check(obj, key, label, o = {}) {
+    const input = h("input", { type: "checkbox" });
+    input.checked = !!obj[key];
+    input.addEventListener("change", () => {
+      obj[key] = input.checked;
+      changed();
+      if (o.rerender) render();
+    });
+    return h("label", { class: "check" }, input, h("span", {}, label));
+  }
+
+  function select(obj, key, label, options, o = {}) {
+    const sel = h("select", {});
+    options.forEach(([v, l]) => sel.append(h("option", { value: v }, l)));
+    sel.value = obj[key] ?? options[0][0];
+    sel.addEventListener("change", () => {
+      obj[key] = sel.value;
+      changed();
+      if (o.rerender) render();
+    });
+    return wrap(label, sel, o.hint);
+  }
+
+  function multi(obj, key, label, options) {
+    const box = h("div", { class: "pills" });
+    obj[key] = obj[key] || [];
+    options.forEach(([v, l]) => {
+      const b = h("button", { type: "button", class: "pill", "aria-pressed": String(obj[key].includes(v)) }, l);
+      b.addEventListener("click", () => {
+        const on = obj[key].includes(v);
+        obj[key] = on ? obj[key].filter((x) => x !== v) : [...obj[key], v];
+        b.setAttribute("aria-pressed", String(!on));
+        changed();
+      });
+      box.append(b);
+    });
+    return h("div", { class: "field" }, h("span", {}, label), box);
+  }
+
+  // Editable list of short strings: chips you can add, remove and drag into order.
+  function chips(obj, key, label, o = {}) {
+    obj[key] = obj[key] || [];
+    const arr = obj[key];
+    const box = h("div", { class: "chips-edit" });
+    const input = h("input", { type: "text", placeholder: o.placeholder || "Type and press Enter" });
+    let dragI = null;
+    const draw = () => {
+      box.innerHTML = "";
+      arr.forEach((v, i) => {
+        const c = h(
+          "span",
+          { class: "chip", draggable: "true", title: "Drag to reorder" },
+          v,
+          h("button", { type: "button", "aria-label": `Remove ${v}`, onclick: () => (arr.splice(i, 1), draw(), changed()) }, "×")
+        );
+        c.addEventListener("dragstart", (e) => {
+          dragI = i;
+          e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData("text/plain", v);
+        });
+        c.addEventListener("dragover", (e) => dragI != null && e.preventDefault());
+        c.addEventListener("drop", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (dragI == null || dragI === i) return;
+          const [m] = arr.splice(dragI, 1);
+          arr.splice(i, 0, m);
+          dragI = null;
+          draw();
+          changed();
+        });
+        c.addEventListener("dragend", () => (dragI = null));
+        box.append(c);
+      });
+      box.append(input);
+    };
+    const add = () => {
+      const parts = input.value.split(o.split === false ? /\n/ : /,/).map((s) => s.trim()).filter(Boolean);
+      if (!parts.length) return;
+      arr.push(...parts);
+      input.value = "";
+      draw();
+      changed();
+      input.focus();
+    };
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        add();
+      } else if (e.key === "Backspace" && !input.value && arr.length) {
+        arr.pop();
+        draw();
+        changed();
+        input.focus();
+      }
+    });
+    input.addEventListener("blur", add);
+    draw();
+    return h("div", { class: "field" }, h("span", {}, label), box, o.hint ? h("small", { html: o.hint }) : null);
+  }
+
+  // A list of longer strings (paragraphs, highlights), each its own textarea.
+  function paragraphs(obj, key, label, o = {}) {
+    obj[key] = obj[key] || [];
+    const arr = obj[key];
+    const box = h("div", { class: "paras" });
+    const draw = () => {
+      box.innerHTML = "";
+      arr.forEach((v, i) => {
+        const ta = h("textarea", { rows: o.rows || 3 });
+        ta.value = v;
+        ta.addEventListener("input", () => {
+          arr[i] = ta.value;
+          changed();
+        });
+        box.append(
+          h(
+            "div",
+            { class: "para" },
+            ta,
+            h(
+              "div",
+              { class: "para-tools" },
+              h("button", { type: "button", title: "Move up", disabled: i === 0, onclick: () => (arr.splice(i - 1, 0, arr.splice(i, 1)[0]), draw(), changed()) }, "↑"),
+              h("button", { type: "button", title: "Move down", disabled: i === arr.length - 1, onclick: () => (arr.splice(i + 1, 0, arr.splice(i, 1)[0]), draw(), changed()) }, "↓"),
+              h("button", { type: "button", title: "Remove", class: "danger", onclick: () => (arr.splice(i, 1), draw(), changed()) }, "×")
+            )
+          )
+        );
+      });
+      box.append(h("button", { type: "button", class: "add small", onclick: () => (arr.push(""), draw(), changed(), $$("textarea", box).pop().focus()) }, "+ " + (o.add || "Add")));
+    };
+    draw();
+    return h("div", { class: "field" }, h("span", {}, label), box, o.hint ? h("small", { html: o.hint }) : null);
+  }
+
+  const MD_HINT = "Formatting: <code>**bold**</code>, <code>*accent*</code>, <code>[text](https://…)</code>";
+
+  /* ------------------------------------------------- sortable item lists */
+
+  let drag = null; // { arr, index, group }
+
+  function itemList(cfg) {
+    // cfg: { arr, group, title(it), meta(it), body(it, refresh), make(), addLabel, extraTools(it, arr, i) }
+    const list = h("div", { class: "items", "data-group": cfg.group });
+    cfg.arr.forEach((it, i) => list.append(itemCard(cfg, it, i)));
+    if (!cfg.arr.length) list.append(h("p", { class: "empty" }, cfg.empty || "Nothing here yet. Drag something in or add one."));
+
+    // Dropping on the list itself (below the last item, or into an empty list) appends.
+    list.addEventListener("dragover", (e) => {
+      if (!drag || drag.group !== cfg.group) return;
+      e.preventDefault();
+      list.classList.add("drop-end");
+    });
+    list.addEventListener("dragleave", (e) => !list.contains(e.relatedTarget) && list.classList.remove("drop-end"));
+    list.addEventListener("drop", (e) => {
+      list.classList.remove("drop-end");
+      if (!drag || drag.group !== cfg.group) return;
+      e.preventDefault();
+      moveItem(drag.arr, drag.index, cfg.arr, cfg.arr.length, cfg);
+    });
+
+    const add = h("button", {
+      type: "button",
+      class: "add",
+      onclick: () => {
+        const it = cfg.make();
+        cfg.arr.push(it);
+        open.add(it.id);
+        changed();
+        render();
+        requestAnimationFrame(() => $(`.item[data-id="${CSS.escape(it.id)}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" }));
+      },
+    }, "+ " + cfg.addLabel);
+    return h("div", { class: "item-list" }, list, add);
+  }
+
+  function itemCard(cfg, it, i) {
+    if (!it.id) it.id = uid(cfg.title(it));
+    const isOpen = open.has(it.id);
+    const titleEl = h("b", {}, cfg.title(it) || "Untitled");
+    const metaEl = h("span", { class: "meta" }, cfg.meta ? cfg.meta(it) : "");
+    const refresh = () => {
+      titleEl.textContent = cfg.title(it) || "Untitled";
+      metaEl.textContent = cfg.meta ? cfg.meta(it) : "";
+    };
+    const handle = h("span", { class: "handle", title: "Drag to move", "aria-hidden": "true" }, "⋮⋮");
+    const arr = cfg.arr;
+    const card = h(
+      "div",
+      { class: "item" + (isOpen ? " open" : ""), "data-id": it.id },
+      h(
+        "div",
+        { class: "item-head" },
+        handle,
+        h("button", { type: "button", class: "item-title", "aria-expanded": String(isOpen), onclick: () => (open.has(it.id) ? open.delete(it.id) : open.add(it.id), render()) }, titleEl, metaEl),
+        cfg.extraTools ? cfg.extraTools(it, arr, i) : null,
+        h("button", { type: "button", class: "tool", title: "Move up", disabled: i === 0, onclick: () => moveItem(arr, i, arr, i - 1, cfg) }, "↑"),
+        h("button", { type: "button", class: "tool", title: "Move down", disabled: i === arr.length - 1, onclick: () => moveItem(arr, i, arr, i + 2, cfg) }, "↓"),
+        h("button", {
+          type: "button",
+          class: "tool danger",
+          title: "Delete",
+          onclick: () => {
+            if (!confirm(`Delete “${cfg.title(it) || "this item"}”?`)) return;
+            arr.splice(i, 1);
+            changed();
+            render();
+          },
+        }, "×")
+      ),
+      isOpen ? h("div", { class: "item-body" }, cfg.body(it, refresh)) : null
+    );
+
+    // Drag only from the handle, so text in inputs can still be selected.
+    handle.addEventListener("mousedown", () => (card.draggable = true));
+    card.addEventListener("dragstart", (e) => {
+      if (!card.draggable) return e.preventDefault();
+      drag = { arr, index: i, group: cfg.group };
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", it.id);
+      requestAnimationFrame(() => card.classList.add("dragging"));
+    });
+    card.addEventListener("dragend", () => {
+      card.draggable = false;
+      card.classList.remove("dragging");
+      drag = null;
+      $$(".drop-before, .drop-after, .drop-end").forEach((el) => el.classList.remove("drop-before", "drop-after", "drop-end"));
+    });
+    card.addEventListener("dragover", (e) => {
+      if (!drag || drag.group !== cfg.group) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const r = card.getBoundingClientRect();
+      const after = e.clientY > r.top + r.height / 2;
+      card.classList.toggle("drop-after", after);
+      card.classList.toggle("drop-before", !after);
+    });
+    card.addEventListener("dragleave", () => card.classList.remove("drop-before", "drop-after"));
+    card.addEventListener("drop", (e) => {
+      if (!drag || drag.group !== cfg.group) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const after = card.classList.contains("drop-after");
+      card.classList.remove("drop-before", "drop-after");
+      moveItem(drag.arr, drag.index, arr, i + (after ? 1 : 0), cfg);
+    });
+    return card;
+  }
+
+  function moveItem(fromArr, fromI, toArr, toI, cfg) {
+    if (toI < 0) return;
+    if (fromArr === toArr && (toI === fromI || toI === fromI + 1)) return;
+    const [it] = fromArr.splice(fromI, 1);
+    if (fromArr === toArr && fromI < toI) toI--;
+    toArr.splice(Math.min(toI, toArr.length), 0, it);
+    if (cfg && cfg.normalize) cfg.normalize(it, toArr);
+    changed();
+    render();
+  }
+
+  /* ---------------------------------------------------------- sections */
+
+  const SECTIONS = [
+    { id: "site", label: "Site & links" },
+    { id: "hero", label: "Hero" },
+    { id: "marquee", label: "Scrolling strip" },
+    { id: "work", label: "Things I've built", items: () => [...doc.projects.map((p) => [p.id, p.name]), ...doc.archive.map((a) => [a.id, a.name + " (archive)"])] },
+    { id: "stack", label: "Toolbox", items: () => doc.stack.cards.map((c) => [c.id, c.title]) },
+    { id: "career", label: "Career", items: () => doc.career.items.map((x) => [x.id, x.org || x.role]) },
+    { id: "about", label: "About" },
+    { id: "contact", label: "Contact" },
+  ];
+
+  function renderSide() {
+    const side = $("#side");
+    side.innerHTML = "";
+    SECTIONS.forEach((s) => {
+      const btn = h("button", { type: "button", class: "side-sec" + (section === s.id ? " active" : ""), onclick: () => go(s.id) }, s.label);
+      side.append(btn);
+      if (s.items && section === s.id) {
+        const ul = h("div", { class: "side-items" });
+        s.items().forEach(([id, label]) =>
+          ul.append(h("button", { type: "button", class: "side-item" + (open.has(id) ? " active" : ""), onclick: () => go(s.id, id) }, label || "Untitled"))
+        );
+        side.append(ul);
+      }
+    });
+    side.append(
+      h("div", { class: "side-foot" },
+        h("a", { href: `https://github.com/${repo}/commits/${branch}/content.json`, target: "_blank", rel: "noopener" }, "History of published edits ↗"),
+        h("a", { href: "./", target: "_blank", rel: "noopener" }, "Open the live site ↗")
+      )
+    );
+  }
+
+  function go(id, itemId) {
+    section = id;
+    if (itemId) open.add(itemId);
+    render();
+    const target = itemId ? $(`.item[data-id="${CSS.escape(itemId)}"]`) : $("#editor h2");
+    target?.scrollIntoView({ block: itemId ? "center" : "start", behavior: "smooth" });
+  }
+
+  function render() {
+    renderSide();
+    const ed = $("#editor");
+    const y = ed.scrollTop;
+    ed.innerHTML = "";
+    const R = { site: sSite, hero: sHero, marquee: sMarquee, work: sWork, stack: sStack, career: sCareer, about: sAbout, contact: sContact }[section];
+    ed.append(...[R()].flat(Infinity).filter(Boolean));
+    ed.scrollTop = y;
+  }
+
+  const head = (title, sub) => [h("h2", {}, title), sub ? h("p", { class: "muted lead", html: sub }) : null];
+  const group = (title, ...kids) => h("fieldset", { class: "group" }, h("legend", {}, title), ...kids);
+  const row = (...kids) => h("div", { class: "row" }, ...kids);
+
+  function sSite() {
+    const s = doc.site;
+    return [
+      ...head("Site & links", "Your name, links and the facts the rest of the page is built from."),
+      group(
+        "Identity",
+        row(text(s, "name", "Full name"), text(s, "shortName", "Short name (top bar)")),
+        text(s, "title", "Browser tab title")
+      ),
+      group(
+        "Links",
+        row(text(s, "github", "GitHub username", { code: true }), text(s, "repo", "This site's repo", { code: true, hint: "Used for the “Source code” link." })),
+        text(s, "linkedin", "LinkedIn URL", { code: true }),
+        text(s, "email", "Email", { type: "email", code: true })
+      ),
+      group(
+        "Stats",
+        text(s, "codingSince", "Coding since", {
+          type: "date",
+          hint: "“Years building” counts whole years from this date and goes up by itself every year. Repos, stars and languages always come live from GitHub.",
+        })
+      ),
+    ];
+  }
+
+  function sHero() {
+    const x = doc.hero;
+    return [
+      ...head("Hero", "The first screen."),
+      group(
+        "Status chip",
+        text(x, "status", "Text", { hint: MD_HINT }),
+        check(x, "statusLive", "Replace it with my latest GitHub push when there is one")
+      ),
+      group("Name", text(x, "eyebrow", "Line above the name"), row(text(x, "firstName", "First line"), text(x, "lastName", "Second line (gradient)"))),
+      group(
+        "Sentence",
+        text(x, "ledeBefore", "Starts with"),
+        chips(x, "words", "Rotating words", { hint: "They swap every few seconds. Drag to reorder." }),
+        text(x, "ledeAfter", "Ends with", { multiline: true, rows: 2 })
+      ),
+      group("Buttons", row(text(x, "primaryCta", "Main button"), text(x, "secondaryCta", "Second button"))),
+      text(x, "stackLine", "Bottom-right line"),
+    ];
+  }
+
+  function sMarquee() {
+    return [...head("Scrolling strip", "The band of technologies under the hero."), chips(doc, "marquee", "Items", { hint: "Drag to reorder." })];
+  }
+
+  const projectDefaults = (p) => {
+    const d = { repo: "", visibility: "auto", knownPublic: false, url: "", lang: "", size: "", art: "layers", cats: [], badge: "", badgeWarm: false, desc: "", highlights: [], tags: [], links: [] };
+    for (const [k, v] of Object.entries(d)) if (p[k] == null) p[k] = Array.isArray(v) ? [] : v;
+    return p;
+  };
+
+  function repoField(p, refresh) {
+    const status = h("small", { class: "repo-status" });
+    const show = () => {
+      const fn = fullName(p.repo);
+      if (p.visibility === "private") status.textContent = "Always shown as Private, whatever GitHub says.";
+      else if (!fn) status.textContent = p.url ? "No repo: the card links to the custom link." : "No repo: shown as Private.";
+      else status.textContent = p.knownPublic ? "Public on GitHub: the card links to it and shows its stars." : "Private or not found on GitHub: shown as Private until it's public.";
+    };
+    const checkRepo = async () => {
+      const fn = fullName(p.repo);
+      p.repo = fn;
+      show();
+      if (!fn) return;
+      status.textContent = "Checking GitHub…";
+      try {
+        const r = await api(`/repos/${fn}`);
+        p.knownPublic = !r.private;
+        if (!p.lang && r.language) p.lang = r.language;
+        if (!p.desc && r.description) p.desc = r.description;
+        if ((!p.name || p.name === "New project") && r.name) p.name = r.name;
+        changed();
+        render();
+      } catch (err) {
+        p.knownPublic = false;
+        changed();
+        show();
+      }
+    };
+    const el = text(p, "repo", "GitHub repo", {
+      code: true,
+      list: "repo-list",
+      placeholder: "owner/name or a github.com link (leave empty for private)",
+      onChange: checkRepo,
+    });
+    el.append(status);
+    show();
+    return el;
+  }
+
+  function projectBody(p, refresh, featured) {
+    projectDefaults(p);
+    const filters = doc.work.filters || [];
+    return [
+      row(text(p, "name", "Title", { onInput: refresh }), text(p, "lang", "Language", { placeholder: "Filled from GitHub if empty" })),
+      row(
+        repoField(p, refresh),
+        select(p, "visibility", "Visibility", [["auto", "Public when the repo is public"], ["private", "Always private"]], { rerender: true })
+      ),
+      text(p, "url", "Custom link (optional)", { code: true, placeholder: "https://… a demo, a store page, a video", hint: "Used instead of the repo link. Ignored when the project is always private." }),
+      text(p, "desc", featured ? "Description" : "One-line description", { multiline: featured, rows: 3, hint: MD_HINT }),
+      featured
+        ? [
+            paragraphs(p, "highlights", "What it does / what I did", { add: "Add a point", rows: 2, hint: "Shown as a checklist under the description. Best on large cards." }),
+            chips(p, "tags", "Tech tags"),
+            row(text(p, "badge", "Badge", { placeholder: "e.g. v0.3 · private beta, Collaboration" }), h("div", { class: "field end" }, check(p, "badgeWarm", "Highlight the badge"))),
+            multi(p, "cats", "Filters", filters.map((f) => [f.id, f.label])),
+            row(select(p, "size", "Card size", SIZES), select(p, "art", "Illustration", ART_KEYS.map((k) => [k, k]))),
+            linksEditor(p),
+          ]
+        : null,
+    ];
+  }
+
+  function linksEditor(p) {
+    p.links = p.links || [];
+    const box = h("div", { class: "links-edit" });
+    const draw = () => {
+      box.innerHTML = "";
+      p.links.forEach((l, i) => {
+        box.append(
+          h(
+            "div",
+            { class: "link-row" },
+            text(l, "label", "Label"),
+            text(l, "url", "URL", { code: true }),
+            h("div", { class: "field end" }, check(l, "primary", "Main button")),
+            h("button", { type: "button", class: "tool danger", title: "Remove link", onclick: () => (p.links.splice(i, 1), draw(), changed()) }, "×")
+          )
+        );
+      });
+      box.append(h("button", { type: "button", class: "add small", onclick: () => (p.links.push({ label: "Source", url: "", primary: false }), draw(), changed()) }, "+ Add a button"));
+    };
+    draw();
+    return h("div", { class: "field" }, h("span", {}, "Buttons on the card"), box, h("small", {}, "Only shown when the project is public."));
+  }
+
+  function sWork() {
+    const w = doc.work;
+    const metaOf = (p) => [p.visibility === "private" ? "private" : fullName(p.repo) || (p.url ? "link" : "private"), p.lang].filter(Boolean).join(" · ");
+    const base = {
+      group: "work",
+      title: (p) => p.name,
+      meta: metaOf,
+      normalize: (it, arr) => {
+        if (arr === doc.projects) projectDefaults(it);
+      },
+    };
+    const toOther = (it, arr, i) =>
+      h("button", {
+        type: "button",
+        class: "tool text",
+        title: arr === doc.projects ? "Move to the archive list" : "Move up to the featured grid",
+        onclick: () => moveItem(arr, i, arr === doc.projects ? doc.archive : doc.projects, (arr === doc.projects ? doc.archive : doc.projects).length, base),
+      }, arr === doc.projects ? "→ archive" : "→ featured");
+    return [
+      ...head("Things I've built", "Drag projects to reorder them, or between the featured grid and the archive list. A project without a public repo shows as Private."),
+      group("Section", row(text(w, "kicker", "Label"), text(w, "title", "Heading", { hint: "Wrap a word in *stars* for the accent." })), text(w, "archiveTitle", "Archive heading")),
+      group(
+        "Filters",
+        filtersEditor(w),
+        h("small", { class: "muted" }, "Each project picks its filters. A filter with no projects is hidden.")
+      ),
+      h("h3", {}, "Featured grid"),
+      h("p", { class: "muted small" }, "On desktop the grid has 4 columns. Mix card sizes so rows fill up, and check the preview."),
+      itemList({
+        ...base,
+        arr: doc.projects,
+        body: (p, refresh) => projectBody(p, refresh, true),
+        make: () => projectDefaults({ id: uid("project"), name: "New project", visibility: "auto" }),
+        addLabel: "Add a project",
+        extraTools: toOther,
+      }),
+      h("h3", {}, "Archive list"),
+      itemList({
+        ...base,
+        arr: doc.archive,
+        body: (p, refresh) => projectBody(p, refresh, false),
+        make: () => ({ id: uid("archive"), name: "New item", repo: "", visibility: "auto", knownPublic: false, lang: "", desc: "" }),
+        addLabel: "Add to the archive",
+        extraTools: toOther,
+      }),
+    ];
+  }
+
+  function filtersEditor(w) {
+    w.filters = w.filters || [];
+    const box = h("div", { class: "links-edit" });
+    const draw = () => {
+      box.innerHTML = "";
+      w.filters.forEach((f, i) =>
+        box.append(
+          h(
+            "div",
+            { class: "link-row two" },
+            text(f, "label", "Label", { onChange: () => render() }),
+            h("button", {
+              type: "button",
+              class: "tool danger",
+              title: "Remove filter",
+              onclick: () => {
+                w.filters.splice(i, 1);
+                [...doc.projects].forEach((p) => (p.cats = (p.cats || []).filter((c) => c !== f.id)));
+                changed();
+                render();
+              },
+            }, "×")
+          )
+        )
+      );
+      box.append(
+        h("button", {
+          type: "button",
+          class: "add small",
+          onclick: () => {
+            w.filters.push({ id: uid("filter"), label: "New filter" });
+            changed();
+            render();
+          },
+        }, "+ Add a filter")
+      );
+    };
+    draw();
+    return box;
+  }
+
+  function sStack() {
+    const k = doc.stack;
+    return [
+      ...head("Toolbox", "Cards of skills and tools. The languages card is filled live from GitHub; you can move it, rename it or remove it."),
+      group("Section", row(text(k, "kicker", "Label"), text(k, "title", "Heading")), text(k, "sub", "Text beside the heading", { multiline: true, rows: 2, hint: MD_HINT })),
+      itemList({
+        arr: k.cards,
+        group: "stack",
+        title: (c) => c.title,
+        meta: (c) => (c.type === "languages" ? "live languages" : `${(c.chips || []).length} items`),
+        body: (c, refresh) => [
+          row(text(c, "title", "Title", { onInput: refresh }), select(c, "icon", "Icon", ICON_KEYS.map((x) => [x, x]))),
+          row(
+            select(c, "type", "Kind", [["chips", "List of skills"], ["languages", "Live language bar"]], { rerender: true }),
+            h("div", { class: "field end" }, check(c, "wide", "Wide card (2 columns)"))
+          ),
+          c.type === "languages" ? null : [text(c, "desc", "Short description"), chips(c, "chips", "Skills", { hint: "Drag to reorder. Paste a comma-separated list to add many." })],
+        ],
+        make: () => ({ id: uid("card"), type: "chips", icon: "code", wide: false, title: "New card", desc: "", chips: [] }),
+        addLabel: "Add a card",
+      }),
+    ];
+  }
+
+  function sCareer() {
+    const c = doc.career;
+    return [
+      ...head("Career", "Jobs, internships and education, newest first. Drag to reorder."),
+      group("Section", row(text(c, "kicker", "Label"), text(c, "title", "Heading")), text(c, "sub", "Text beside the heading", { hint: MD_HINT })),
+      itemList({
+        arr: c.items,
+        group: "career",
+        title: (x) => [x.role, x.org].filter(Boolean).join(" · "),
+        meta: (x) => x.when,
+        body: (x, refresh) => [
+          row(text(x, "role", "Role", { onInput: refresh }), text(x, "org", "Company or school", { onInput: refresh })),
+          row(text(x, "when", "Dates", { placeholder: "e.g. Jun – Jul 2024", onInput: refresh }), h("div", { class: "field end" }, check(x, "current", "Current (pulsing dot)"))),
+          text(x, "desc", "What I did", { multiline: true, rows: 3, hint: MD_HINT }),
+          chips(x, "tags", "Tags"),
+        ],
+        make: () => ({ id: uid("job"), when: "", current: false, role: "New role", org: "", desc: "", tags: [] }),
+        addLabel: "Add an entry",
+      }),
+    ];
+  }
+
+  function sAbout() {
+    const a = doc.about;
+    return [
+      ...head("About", "The photo is your GitHub profile picture, so changing it on GitHub changes it here. The four stats are counted live."),
+      group("Section", row(text(a, "kicker", "Label"), text(a, "title", "Heading"))),
+      paragraphs(a, "paragraphs", "Paragraphs", { add: "Add a paragraph", rows: 5, hint: MD_HINT }),
+      group(
+        "Photo",
+        text(a, "orbit", "Rotating badge text", { max: 37, hint: "It runs around a circle, so keep it short and end with a separator like “ • ”." }),
+        text(a, "portraitTag", "Caption on the photo")
+      ),
+    ];
+  }
+
+  function sContact() {
+    const c = doc.contact;
+    return [
+      ...head("Contact", "The links come from Site & links."),
+      group("Section", text(c, "kicker", "Label"), text(c, "title", "Heading", { multiline: true, rows: 2, hint: "A new line breaks the heading. Wrap words in *stars* for the accent." }), text(c, "lede", "Text", { multiline: true, rows: 3, hint: MD_HINT })),
+      group("Buttons", check(c, "showLinkedin", "LinkedIn"), check(c, "showEmail", "Email"), check(c, "showGithub", "GitHub")),
+    ];
+  }
+
+  boot();
+})();

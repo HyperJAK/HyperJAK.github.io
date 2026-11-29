@@ -37,24 +37,25 @@
     "jobTitle": "Full-Stack Developer",
     "url": "https://hyperjak.github.io/",
     "image": "https://avatars.githubusercontent.com/u/63348015?v=4",
-    "sameAs": ["https://github.com/HyperJAK", "https://www.linkedin.com/in/james-abou-khalil/"],
-    "knowsAbout": ["TypeScript", "React", "Next.js", "Angular", "Flutter", "React Native", "C#", ".NET", "Python", "FastAPI", "Docker"]
+    "sameAs": ["https://github.com/HyperJAK", "https://www.linkedin.com/in/james-abou-khalil/"]
   }
   </script>
 </head>
 <body>
+  <!-- All copy on this page comes from content.json and is rendered by assets/js/main.js.
+       Edit it at /admin.html. -->
   <a class="skip" href="#work">Skip to content</a>
 
   <!-- Shared SVG gradients for the project illustrations -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <defs>
       <linearGradient id="g-accent" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#ff7a1a"/><stop offset=".5" stop-color="#ffb547"/><stop offset="1" stop-color="#c4f542"/>
+        <stop offset="0" stop-color="#a855f7"/><stop offset=".5" stop-color="#818cf8"/><stop offset="1" stop-color="#38bdf8"/>
       </linearGradient>
-      <linearGradient id="g-c1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a1a"/><stop offset="1" stop-color="#ff3d71"/></linearGradient>
-      <linearGradient id="g-c2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c4f542"/><stop offset="1" stop-color="#1fb8a6"/></linearGradient>
-      <linearGradient id="g-c3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a97bff"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient>
-      <linearGradient id="g-c4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb547"/><stop offset="1" stop-color="#c4f542"/></linearGradient>
+      <linearGradient id="g-c1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a855f7"/><stop offset="1" stop-color="#d946ef"/></linearGradient>
+      <linearGradient id="g-c2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#3b82f6"/></linearGradient>
+      <linearGradient id="g-c3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#a855f7"/></linearGradient>
+      <linearGradient id="g-c4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#818cf8"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>
     </defs>
   </svg>
 
@@ -63,10 +64,10 @@
   <div class="progress" aria-hidden="true"></div>
 
   <header class="nav" aria-label="Main">
-    <a class="nav-logo" href="#home" aria-label="James Abou Khalil, back to top">
+    <a class="nav-logo" href="#home" aria-label="Back to top">
       <img src="https://avatars.githubusercontent.com/u/63348015?v=4&amp;s=96" alt="" width="34" height="34"
            onerror="this.onerror=null;this.src='assets/img/avatar.png'">
-      <span>jak</span>
+      <span id="nav-name">jak</span>
     </a>
     <nav class="nav-links">
       <span class="nav-pill" aria-hidden="true"></span>
@@ -82,6 +83,8 @@
   </header>
 
   <main>
+    <p id="load-error" class="load-error" hidden>The page content didn't load. Try refreshing, or find me on <a href="https://github.com/HyperJAK">GitHub</a>.</p>
+
     <!-- ============================== HERO ============================== -->
     <section id="home" class="hero">
       <canvas id="field" aria-hidden="true"></canvas>
@@ -90,34 +93,28 @@
       <div class="container hero-inner">
         <a id="live-status" class="status-chip hero-anim" href="#work" style="--d:.1s">
           <span class="pulse" aria-hidden="true"></span>
-          <span class="txt">Currently building <b>dropmesh</b>, private file sharing</span>
+          <span class="txt"></span>
         </a>
 
-        <p class="eyebrow hero-anim" style="--d:.2s"><span class="lbl">Full-Stack Developer</span></p>
+        <p class="eyebrow hero-anim" style="--d:.2s"><span class="lbl" id="hero-eyebrow"></span></p>
 
-        <h1 class="hero-title" aria-label="James Abou Khalil">
-          <span class="line" aria-hidden="true"><span class="word">James</span></span>
-          <span class="line" aria-hidden="true"><span class="word grad">Abou Khalil</span></span>
-        </h1>
+        <h1 class="hero-title"></h1>
 
-        <p class="hero-lede hero-anim" style="--d:.45s">
-          I build <span class="swap"><span class="swap-word">web apps</span></span>
-          end to end: the API, the interface on top of it, and the machines it talks to.
-        </p>
+        <p class="hero-lede hero-anim" id="hero-lede" style="--d:.45s"></p>
 
         <div class="hero-cta hero-anim" style="--d:.6s">
           <a class="btn btn-primary magnetic" href="#work">
-            See my work
+            <span id="cta-primary-label"></span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
-          <a class="btn btn-ghost magnetic" href="#contact">Get in touch</a>
+          <a class="btn btn-ghost magnetic" href="#contact" id="cta-secondary"></a>
         </div>
       </div>
 
       <div class="hero-foot hero-anim" style="--d:.9s">
         <div class="container">
           <a class="scroll-cue" href="#work"><i aria-hidden="true"></i>Scroll to explore</a>
-          <span class="stack-line">TypeScript · React · Flutter · C# / .NET · Python</span>
+          <span class="stack-line" id="hero-stack"></span>
         </div>
       </div>
     </section>
@@ -125,24 +122,7 @@
     <!-- ============================== MARQUEE ============================== -->
     <div class="marquee" aria-label="Technologies I work with">
       <div class="marquee-track">
-        <div class="marquee-group" style="display:flex">
-          <span class="marquee-item">TypeScript</span>
-          <span class="marquee-item">React</span>
-          <span class="marquee-item">Next.js</span>
-          <span class="marquee-item">Angular</span>
-          <span class="marquee-item">Flutter</span>
-          <span class="marquee-item">React Native</span>
-          <span class="marquee-item">Expo</span>
-          <span class="marquee-item">C#</span>
-          <span class="marquee-item">.NET</span>
-          <span class="marquee-item">Python</span>
-          <span class="marquee-item">FastAPI</span>
-          <span class="marquee-item">Node.js</span>
-          <span class="marquee-item">MySQL</span>
-          <span class="marquee-item">Docker</span>
-          <span class="marquee-item">Kotlin</span>
-          <span class="marquee-item">Java</span>
-        </div>
+        <div class="marquee-group" style="display:flex"></div>
       </div>
     </div>
 
@@ -150,10 +130,7 @@
     <section id="work" class="section">
       <div class="container">
         <div class="section-head">
-          <div>
-            <p class="kicker"><span class="num">01</span><span class="lbl">Selected work</span></p>
-            <h2 class="h2 reveal">Things I've <em>built</em></h2>
-          </div>
+          <div id="work-head"></div>
           <div class="filters reveal" id="filters" role="group" aria-label="Filter projects"></div>
         </div>
 
@@ -162,8 +139,8 @@
 
         <div class="archive">
           <div class="archive-head reveal">
-            <h3>More from the archive</h3>
-            <a href="https://github.com/HyperJAK?tab=repositories" target="_blank" rel="noopener">All repositories ↗</a>
+            <h3 id="archive-title"></h3>
+            <a id="archive-all" href="https://github.com/HyperJAK?tab=repositories" target="_blank" rel="noopener">All repositories ↗</a>
           </div>
           <ul class="archive-list" id="archive"></ul>
         </div>
@@ -173,122 +150,16 @@
     <!-- ============================== STACK ============================== -->
     <section id="stack" class="section">
       <div class="container">
-        <div class="section-head">
-          <div>
-            <p class="kicker"><span class="num">02</span><span class="lbl">Toolbox</span></p>
-            <h2 class="h2 reveal">What I <em>reach for</em></h2>
-          </div>
-          <p class="section-sub reveal">The tools I use to ship web apps, mobile apps and the services and hardware behind them.</p>
-        </div>
-
-        <div class="stack-grid spot-zone">
-          <article class="stack-card spot reveal">
-            <div class="stack-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></div>
-            <h3>Web &amp; backend</h3>
-            <p>Interfaces, APIs and the databases under them.</p>
-            <div class="chips">
-              <span class="chip">TypeScript</span><span class="chip">React</span><span class="chip">Next.js</span>
-              <span class="chip">Angular</span><span class="chip">Node.js</span><span class="chip">C# / ASP.NET Core</span>
-              <span class="chip">FastAPI</span><span class="chip">Laravel</span><span class="chip">MySQL</span><span class="chip">Tailwind CSS</span>
-            </div>
-          </article>
-
-          <article class="stack-card spot reveal" style="--d:.08s">
-            <div class="stack-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></div>
-            <h3>Mobile &amp; desktop</h3>
-            <p>One codebase where it fits, native where it matters.</p>
-            <div class="chips">
-              <span class="chip">Flutter</span><span class="chip">Dart</span><span class="chip">React Native</span>
-              <span class="chip">Expo</span><span class="chip">Kotlin</span><span class="chip">Jetpack Compose</span>
-              <span class="chip">WPF</span><span class="chip">Java</span>
-            </div>
-          </article>
-
-          <article class="stack-card spot reveal" style="--d:.16s">
-            <div class="stack-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.6 4.2 4.2 0 0 0 7 18Z"/></svg></div>
-            <h3>Infra &amp; delivery</h3>
-            <p>Self-hosted where I can, automated where I can't.</p>
-            <div class="chips">
-              <span class="chip">Docker</span><span class="chip">GitHub Actions</span><span class="chip">Self-hosted runners</span>
-              <span class="chip">Cloudflare Tunnel</span><span class="chip">Azure DevOps</span><span class="chip">Git</span>
-              <span class="chip">Jira</span><span class="chip">Figma</span>
-            </div>
-          </article>
-
-          <article class="stack-card wide spot reveal">
-            <div class="stack-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/></svg></div>
-            <h3>Languages across my repos</h3>
-            <div class="langbar" id="langbar" role="img" aria-label="Share of primary languages across my GitHub repositories"></div>
-            <ul class="legend" id="legend"></ul>
-            <p class="src-note" id="lang-note">Primary language of each original public repo on GitHub</p>
-          </article>
-
-          <article class="stack-card spot reveal" style="--d:.08s">
-            <div class="stack-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg></div>
-            <h3>Hardware &amp; local AI</h3>
-            <p>Software that talks to the machines around it.</p>
-            <div class="chips">
-              <span class="chip">Document scanners</span><span class="chip">Bluetooth printers</span><span class="chip">IP cameras</span>
-              <span class="chip">MediaMTX</span><span class="chip">Local LLMs</span>
-            </div>
-          </article>
-        </div>
+        <div class="section-head" id="stack-head"></div>
+        <div class="stack-grid spot-zone" id="stack-grid"></div>
       </div>
     </section>
 
-    <!-- ============================== EXPERIENCE ============================== -->
+    <!-- ============================== CAREER ============================== -->
     <section id="experience" class="section">
       <div class="container">
-        <div class="section-head">
-          <div>
-            <p class="kicker"><span class="num">03</span><span class="lbl">Career</span></p>
-            <h2 class="h2 reveal">Where I've <em>worked</em></h2>
-          </div>
-          <p class="section-sub reveal">The short version. The full story is on <a class="inline" href="https://www.linkedin.com/in/james-abou-khalil/" target="_blank" rel="noopener">LinkedIn</a>.</p>
-        </div>
-
-        <ol class="xp-list spot-zone">
-          <li class="xp spot reveal">
-            <span class="xp-when"><span class="pulse" aria-hidden="true"></span>Now</span>
-            <div class="xp-main">
-              <h3>Full-Stack Developer <span>· LibanJus</span></h3>
-              <p>Web, mobile and local AI apps, including software for document scanners, printers and IP cameras.</p>
-            </div>
-            <div class="xp-tags"><span class="tag">React</span><span class="tag">FastAPI</span><span class="tag">Expo</span></div>
-          </li>
-          <li class="xp spot reveal" style="--d:.06s">
-            <span class="xp-when">May – Jul 2025</span>
-            <div class="xp-main">
-              <h3>Angular Frontend Trainee <span>· ITXI</span></h3>
-              <p>Designed responsive HR dashboard and login pages with Material Design, from mobile up to 4K, and documented them in Jira.</p>
-            </div>
-            <div class="xp-tags"><span class="tag">Angular</span><span class="tag">Material UI</span><span class="tag">Playwright</span></div>
-          </li>
-          <li class="xp spot reveal" style="--d:.12s">
-            <span class="xp-when">Jul – Aug 2024</span>
-            <div class="xp-main">
-              <h3>Full-Stack Developer Intern <span>· IDS Fintech</span></h3>
-              <p>Built an e-library web app: a .NET Core API with a code-first database, and a Next.js front end for browsing, search and borrowing.</p>
-            </div>
-            <div class="xp-tags"><span class="tag">.NET</span><span class="tag">Next.js</span></div>
-          </li>
-          <li class="xp spot reveal" style="--d:.18s">
-            <span class="xp-when">Jun – Jul 2024</span>
-            <div class="xp-main">
-              <h3>WPF Framework Intern <span>· Multilane</span></h3>
-              <p>Built three WPF apps, including a XAML, DSA and CSV conversion tool that saved the team about two hours of manual work a week.</p>
-            </div>
-            <div class="xp-tags"><span class="tag">C#</span><span class="tag">WPF</span></div>
-          </li>
-          <li class="xp spot reveal" style="--d:.24s">
-            <span class="xp-when">Since 2021</span>
-            <div class="xp-main">
-              <h3>Computer Science <span>· Université Antonine</span></h3>
-              <p>Bachelor's degree. Most of the university projects in the archive above come from here.</p>
-            </div>
-            <div class="xp-tags"><span class="tag">Education</span></div>
-          </li>
-        </ol>
+        <div class="section-head" id="career-head"></div>
+        <ol class="xp-list spot-zone" id="career-list"></ol>
       </div>
     </section>
 
@@ -298,40 +169,29 @@
         <div class="about-grid">
           <div class="portrait reveal">
             <div class="portrait-frame">
-              <!-- Loads the current GitHub avatar (by account id, so it survives a username change); falls back to the saved copy. -->
-              <img src="https://avatars.githubusercontent.com/u/63348015?v=4&amp;s=800" alt="James Abou Khalil's avatar" width="400" height="400" loading="lazy"
+              <!-- The current GitHub avatar, by account id: a new profile picture shows up here with no deploy. -->
+              <img id="portrait-img" src="https://avatars.githubusercontent.com/u/63348015?v=4&amp;s=800" alt="" width="400" height="400" loading="lazy"
                    onerror="this.onerror=null;this.src='assets/img/avatar.png'">
-              <span class="portrait-tag"><span class="pulse" aria-hidden="true"></span>Online, probably coding</span>
+              <span class="portrait-tag"><span class="pulse" aria-hidden="true"></span><span id="portrait-tag-text"></span></span>
             </div>
             <div class="orbit" aria-hidden="true">
               <svg viewBox="0 0 132 132">
                 <defs><path id="orbit-path" d="M66 66m-50 0a50 50 0 1 1 100 0a50 50 0 1 1-100 0"/></defs>
-                <text><textPath href="#orbit-path">Full-stack developer • Builder • </textPath></text>
+                <text><textPath href="#orbit-path" id="orbit-text"></textPath></text>
               </svg>
               <div class="orbit-eyes"><i></i><i></i></div>
             </div>
           </div>
 
           <div class="about-text">
-            <p class="kicker"><span class="num">04</span><span class="lbl">About</span></p>
-            <h2 class="h2 reveal">A bit <em>about me</em></h2>
-            <p class="reveal" style="margin-top:32px">
-              I'm James, <strong>JAK</strong> online. I'm a <strong>full-stack developer</strong> at LibanJus, where I build web,
-              mobile and local AI apps, including software that drives document scanners, printers and IP cameras.
-              I study Computer Science at Université Antonine.
-            </p>
-            <p class="reveal">
-              When a tool I need doesn't exist or isn't good enough, I build my own. That's how
-              <strong>dropmesh</strong> started: an encrypted way to move files between my phone and PCs with no cloud in between.
-              I also work on <a class="inline" href="https://github.com/zahichemaly/bakamitai-app" target="_blank" rel="noopener">BakaMitai</a>
-              with a friend, and I self-host my own photos, notes and automation on hardware I control.
-            </p>
+            <div id="about-head"></div>
+            <div id="about-body"></div>
 
             <div class="stats spot-zone">
-              <div class="stat spot"><b data-stat="years" data-target="6" data-suffix="+">6+</b><span>Years on GitHub</span></div>
-              <div class="stat spot"><b data-stat="repos" data-target="20">20</b><span>Original repos</span></div>
-              <div class="stat spot"><b data-stat="stars" data-target="25">25</b><span>Stars earned</span></div>
-              <div class="stat spot"><b data-stat="langs" data-target="5">5</b><span>Languages</span></div>
+              <div class="stat spot"><b data-stat="years" data-target="5" data-suffix="+">5+</b><span>Years building</span></div>
+              <div class="stat spot"><b data-stat="repos" data-target="21">21</b><span>Original repos</span></div>
+              <div class="stat spot"><b data-stat="stars" data-target="24">24</b><span>Stars earned</span></div>
+              <div class="stat spot"><b data-stat="langs" data-target="7">7</b><span>Languages</span></div>
             </div>
           </div>
         </div>
@@ -339,11 +199,11 @@
         <div class="term spot reveal" aria-label="Recent public GitHub activity">
           <div class="term-bar">
             <i></i><i></i><i></i>
-            <span class="term-title">~/HyperJAK · recent activity</span>
+            <span class="term-title" id="term-title"></span>
             <span class="term-live"><span class="pulse" aria-hidden="true"></span>live</span>
           </div>
           <ol class="term-body" id="activity">
-            <li><span class="t">~</span><span class="ev"><span class="prompt">$</span> gh activity --user HyperJAK <span class="caret"></span></span></li>
+            <li><span class="t">~</span><span class="ev"><span class="prompt">$</span> gh activity <span class="caret"></span></span></li>
           </ol>
         </div>
       </div>
@@ -353,22 +213,19 @@
     <section id="contact" class="section contact">
       <div class="contact-bg" aria-hidden="true"></div>
       <div class="container">
-        <p class="kicker"><span class="num">05</span><span class="lbl">Contact</span></p>
-        <h2 class="h2 contact-title reveal">Have something<br>worth <em>building?</em></h2>
-        <p class="contact-lede reveal">
-          Hiring for a remote role, got an idea, or have a question about one of my projects?
-          LinkedIn or email both reach me.
-        </p>
+        <p id="contact-kicker"></p>
+        <h2 class="h2 contact-title reveal" id="contact-title"></h2>
+        <p class="contact-lede reveal" id="contact-lede"></p>
         <div class="contact-actions reveal">
-          <a class="btn btn-primary btn-lg magnetic" href="https://www.linkedin.com/in/james-abou-khalil/" target="_blank" rel="noopener">
+          <a class="btn btn-primary btn-lg magnetic" id="btn-linkedin" href="#" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg>
             Message me on LinkedIn
           </a>
-          <a class="btn btn-ghost btn-lg magnetic" href="mailto:james.abou.khalil@gmail.com">
+          <a class="btn btn-ghost btn-lg magnetic" id="btn-email" href="#">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
             Email me
           </a>
-          <a class="btn btn-ghost btn-lg magnetic" href="https://github.com/HyperJAK" target="_blank" rel="noopener">
+          <a class="btn btn-ghost btn-lg magnetic" id="btn-github" href="https://github.com/HyperJAK" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
             Follow on GitHub
           </a>
@@ -379,7 +236,7 @@
 
   <footer class="footer">
     <div class="container footer-inner">
-      <span>© <span id="year">2026</span> James Abou Khalil</span>
+      <span>© <span id="year">2026</span> <span id="footer-name">James Abou Khalil</span></span>
       <span class="mono dim">Hand-built with HTML, CSS &amp; vanilla JS · <button class="kbd-hint" type="button" data-open-palette>Press <kbd data-mod>Ctrl</kbd> <kbd>K</kbd></button></span>
       <a href="#home">Back to top ↑</a>
     </div>
@@ -401,7 +258,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/js/data.js"></script>
   <script src="assets/js/main.js"></script>
 </body>
 </html>

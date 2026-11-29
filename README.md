@@ -2,14 +2,15 @@
 
 Personal portfolio of James Abou Khalil (JAK), live at **https://hyperjak.github.io**.
 
-Hand-written HTML, CSS and vanilla JavaScript. No framework and no build step: GitHub Pages serves the files as they are.
+Hand-written HTML, CSS and vanilla JavaScript. No framework and no build step: GitHub Pages serves the files as they are, and the page renders itself from `content.json`.
 
 ## What's inside
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | The page: hero, work, toolbox, career, about, contact |
-| `assets/js/data.js` | **The content.** Projects, archive, filters, hero words. Edit this to change what the site shows |
+| `content.json` | **All the copy:** hero, projects, archive, toolbox, career, about, contact |
+| `admin.html` | The editor: sign in with a GitHub token, edit everything, drag to reorder, publish |
+| `index.html` | Page skeleton, meta tags and shared SVG gradients |
 | `assets/js/main.js` | Rendering, card illustrations, the interactive hero, live GitHub data, the command menu |
 | `assets/css/style.css` | All styles. Colors and fonts are tokens at the top of the file |
 | `assets/img/` | Favicon, plus a saved copy of the avatar used only if GitHub's can't load |
@@ -19,16 +20,16 @@ Hand-written HTML, CSS and vanilla JavaScript. No framework and no build step: G
 
 - Interactive dot-field hero that reacts to the cursor (pauses when off-screen, static with reduced motion)
 - Bento project grid with filters, cursor spotlight borders and subtle 3D tilt
-- Private and collaboration projects: `private: true` cards show a "Private" tag and no link; `url` points a card anywhere else
-- Live data from the public GitHub API: star counts, repo and language stats, recent activity (cached for 10 minutes per visit, with built-in fallbacks)
+- Projects follow GitHub: a repo that is public gets a link and its live star count; a private or missing repo shows as Private. Projects set to "Always private" stay private
+- Live data from the public GitHub API: star counts (your repos and collaborations), repo and language stats across your repos and collaborations, recent activity (cached for 2 minutes per visit, with built-in fallbacks)
 - Command menu: press `Ctrl K`, `⌘ K` or `/`
 - Responsive down to small phones, keyboard accessible, honours `prefers-reduced-motion`
 
 ## Editing
 
-- **Add or change a project:** add an entry to `projects` in `assets/js/data.js`. `size` controls the bento tile (`xl`, `tall`, `wide` or empty), `art` picks one of the illustrations in `ART` in `main.js`, and `cats` puts it under filters.
-- **Change the career timeline or bio:** edit the Career and About sections in `index.html`.
-- **Change colors:** edit `--orange`, `--amber` and `--lime` at the top of `style.css`.
+Open **/admin.html** on the live site. Sign in with a fine-grained GitHub token that can only write to this repo (Contents: Read and write). Every section is a form: rename anything, add or delete projects, jobs and toolbox cards, drag projects between the featured grid and the archive. Changes are saved as a draft on your device and shown in a live preview. **Publish** commits `content.json`, and GitHub Pages updates in about a minute.
+
+You can also edit `content.json` by hand. Text fields understand `**bold**`, `*accent*` and `[text](url)`.
 
 ## Run locally
 

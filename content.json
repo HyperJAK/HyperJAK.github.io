@@ -1,0 +1,588 @@
+{
+  "site": {
+    "name": "James Abou Khalil",
+    "shortName": "jak",
+    "title": "James Abou Khalil · Full-Stack Developer",
+    "github": "HyperJAK",
+    "repo": "HyperJAK.github.io",
+    "linkedin": "https://www.linkedin.com/in/james-abou-khalil/",
+    "email": "james.abou.khalil@gmail.com",
+    "codingSince": "2021-09-01"
+  },
+  "hero": {
+    "status": "Currently building **dropmesh**, private file sharing",
+    "statusLive": true,
+    "eyebrow": "Full-Stack Developer",
+    "firstName": "James",
+    "lastName": "Abou Khalil",
+    "ledeBefore": "I build",
+    "words": [
+      "web apps",
+      "mobile apps",
+      "local AI tools",
+      "self-hosted services"
+    ],
+    "ledeAfter": "end to end: the API, the interface on top of it, and the machines it talks to.",
+    "primaryCta": "See my work",
+    "secondaryCta": "Get in touch",
+    "stackLine": "TypeScript · React · Flutter · C# / .NET · Python"
+  },
+  "marquee": [
+    "TypeScript",
+    "React",
+    "Next.js",
+    "Angular",
+    "Flutter",
+    "React Native",
+    "Expo",
+    "C#",
+    ".NET",
+    "Python",
+    "FastAPI",
+    "Node.js",
+    "MySQL",
+    "Docker",
+    "Kotlin",
+    "Java"
+  ],
+  "work": {
+    "kicker": "Selected work",
+    "title": "Things I've *built*",
+    "archiveTitle": "More from the archive",
+    "filters": [
+      {
+        "id": "web",
+        "label": "Web"
+      },
+      {
+        "id": "mobile",
+        "label": "Mobile"
+      },
+      {
+        "id": "backend",
+        "label": "Backend"
+      },
+      {
+        "id": "desktop",
+        "label": "Desktop & tools"
+      }
+    ]
+  },
+  "projects": [
+    {
+      "id": "dropmesh",
+      "name": "dropmesh",
+      "repo": "HyperJAK/dropmesh",
+      "visibility": "auto",
+      "knownPublic": false,
+      "url": "",
+      "lang": "Dart",
+      "size": "xl",
+      "art": "mesh",
+      "cats": [
+        "mobile",
+        "desktop"
+      ],
+      "badge": "v0.3 · private beta",
+      "badgeWarm": false,
+      "desc": "A privacy-first way to move files, folders and text between your own devices on the local network. No accounts, no cloud and no server in between: Android, iOS, Windows, macOS and Linux from one Flutter codebase.",
+      "highlights": [
+        "Devices find each other over mDNS and pair with a six-digit code confirmed on both screens",
+        "Ed25519 device identity and a signed X25519 handshake, keys kept in the OS secure store",
+        "Encrypted, resumable transfers, Quick send tiles and a searchable history"
+      ],
+      "tags": [
+        "Flutter",
+        "Dart",
+        "Material 3",
+        "Riverpod",
+        "Drift / SQLite",
+        "GitHub Actions"
+      ],
+      "links": []
+    },
+    {
+      "id": "bakamitai",
+      "name": "BakaMitai",
+      "repo": "zahichemaly/bakamitai-app",
+      "visibility": "auto",
+      "knownPublic": true,
+      "url": "",
+      "lang": "Kotlin",
+      "size": "tall",
+      "art": "phone",
+      "cats": [
+        "mobile"
+      ],
+      "badge": "Collaboration",
+      "badgeWarm": true,
+      "desc": "An Android app for the latest daily and weekly anime releases. Bookmark a show and get a push notification when a new episode drops. Being rewritten from scratch on a modern stack.",
+      "highlights": [],
+      "tags": [
+        "Kotlin",
+        "Jetpack Compose",
+        "Material 3",
+        "Clean Architecture",
+        "MVI"
+      ],
+      "links": []
+    },
+    {
+      "id": "industrial-vms",
+      "name": "Industrial VMS",
+      "repo": "",
+      "visibility": "private",
+      "knownPublic": false,
+      "url": "",
+      "lang": "TypeScript",
+      "size": "",
+      "art": "camera",
+      "cats": [
+        "web",
+        "backend"
+      ],
+      "badge": "Work project",
+      "badgeWarm": false,
+      "desc": "A video management system for a facility's IP cameras: live streams and controls in the browser, on a Python API.",
+      "highlights": [],
+      "tags": [
+        "React",
+        "Vite",
+        "FastAPI",
+        "MediaMTX"
+      ],
+      "links": []
+    },
+    {
+      "id": "delivery-app",
+      "name": "Delivery App",
+      "repo": "",
+      "visibility": "private",
+      "knownPublic": false,
+      "url": "",
+      "lang": "React Native",
+      "size": "",
+      "art": "receipt",
+      "cats": [
+        "mobile"
+      ],
+      "badge": "Work project",
+      "badgeWarm": false,
+      "desc": "An Android app for delivery staff that prints receipts straight to a Bluetooth thermal printer.",
+      "highlights": [],
+      "tags": [
+        "Expo",
+        "React Native",
+        "Bluetooth"
+      ],
+      "links": []
+    },
+    {
+      "id": "e-library",
+      "name": "E-Library",
+      "repo": "HyperJAK/E-LibraryAPI",
+      "visibility": "auto",
+      "knownPublic": true,
+      "url": "",
+      "lang": "C#",
+      "size": "wide",
+      "art": "api",
+      "cats": [
+        "web",
+        "backend"
+      ],
+      "badge": "Internship · IDS Fintech",
+      "badgeWarm": false,
+      "desc": "A full-stack e-library built during my IDS Fintech internship: an ASP.NET Core API with dependency injection, the repository pattern and a code-first Entity Framework database with migrations and seeders, plus a Next.js front end for browsing, search and borrowing.",
+      "highlights": [],
+      "tags": [
+        "ASP.NET Core",
+        "Entity Framework",
+        "Next.js",
+        "REST"
+      ],
+      "links": [
+        {
+          "label": "API",
+          "url": "https://github.com/HyperJAK/E-LibraryAPI",
+          "primary": false
+        },
+        {
+          "label": "Front end",
+          "url": "https://github.com/HyperJAK/E-Library-FrontEnd",
+          "primary": false
+        }
+      ]
+    },
+    {
+      "id": "weather-shop",
+      "name": "Weather & Shop",
+      "repo": "",
+      "visibility": "private",
+      "knownPublic": false,
+      "url": "",
+      "lang": "TypeScript",
+      "size": "",
+      "art": "weather",
+      "cats": [
+        "web"
+      ],
+      "badge": "ITXI selection project",
+      "badgeWarm": false,
+      "desc": "Angular app with a 7-day forecast for your location and product picks that match the weather, behind Firebase sign-in.",
+      "highlights": [],
+      "tags": [
+        "Angular",
+        "Firebase Auth",
+        "Open-Meteo"
+      ],
+      "links": []
+    },
+    {
+      "id": "task-management",
+      "name": "Task Management",
+      "repo": "HyperJAK/TaskManagementAPI",
+      "visibility": "auto",
+      "knownPublic": true,
+      "url": "",
+      "lang": "C#",
+      "size": "",
+      "art": "layers",
+      "cats": [
+        "backend",
+        "web"
+      ],
+      "badge": "",
+      "badgeWarm": false,
+      "desc": "A .NET task management API on MySQL, documented with Swagger, with a Next.js and Tailwind front end on top.",
+      "highlights": [],
+      "tags": [
+        ".NET",
+        "MySQL",
+        "Next.js"
+      ],
+      "links": []
+    },
+    {
+      "id": "towers-search-ai",
+      "name": "TowersSearchAI",
+      "repo": "HyperJAK/TowersSearchAI",
+      "visibility": "auto",
+      "knownPublic": true,
+      "url": "",
+      "lang": "Java",
+      "size": "",
+      "art": "network",
+      "cats": [
+        "desktop"
+      ],
+      "badge": "",
+      "badgeWarm": false,
+      "desc": "Compares several AI search algorithms as they find a path to a destination. Packaged as a runnable Maven jar.",
+      "highlights": [],
+      "tags": [
+        "Java",
+        "Search algorithms",
+        "Maven"
+      ],
+      "links": []
+    },
+    {
+      "id": "secure-sign-in",
+      "name": "Secure Sign-in App",
+      "repo": "HyperJAK/MobileDevFinalProj-reactNative",
+      "visibility": "auto",
+      "knownPublic": true,
+      "url": "",
+      "lang": "JavaScript",
+      "size": "",
+      "art": "lock",
+      "cats": [
+        "mobile",
+        "web"
+      ],
+      "badge": "",
+      "badgeWarm": false,
+      "desc": "A React web app and a React Native app sharing one Node.js server, with Auth0 sign-in (Google, Facebook, Apple) and layered protection for stored data.",
+      "highlights": [],
+      "tags": [
+        "React",
+        "React Native",
+        "Node.js",
+        "Auth0"
+      ],
+      "links": []
+    },
+    {
+      "id": "music-player",
+      "name": "Music Player",
+      "repo": "",
+      "visibility": "private",
+      "knownPublic": false,
+      "url": "",
+      "lang": "C#",
+      "size": "wide",
+      "art": "wave",
+      "cats": [
+        "desktop"
+      ],
+      "badge": "",
+      "badgeWarm": false,
+      "desc": "A Windows music player for local files, written in C# on top of the NAudio library.",
+      "highlights": [],
+      "tags": [
+        "C#",
+        "NAudio",
+        "Windows"
+      ],
+      "links": []
+    }
+  ],
+  "archive": [
+    {
+      "id": "e-commerce",
+      "name": "E-commerce Website",
+      "repo": "HyperJAK/E-commerce-Website",
+      "visibility": "auto",
+      "knownPublic": true,
+      "lang": "PHP",
+      "desc": "Online shop with a Laravel back end and MySQL"
+    },
+    {
+      "id": "w4kitchen",
+      "name": "W4Kitchen",
+      "repo": "HyperJAK/W4Kitchen-Website",
+      "visibility": "auto",
+      "knownPublic": true,
+      "lang": "JavaScript",
+      "desc": "Restaurant website in Next.js and Tailwind CSS"
+    },
+    {
+      "id": "security-testing",
+      "name": "Security Testing",
+      "repo": "HyperJAK/CompSecFinalProj",
+      "visibility": "auto",
+      "knownPublic": true,
+      "lang": "JavaScript",
+      "desc": "Security measures applied to a React and Node.js test site"
+    },
+    {
+      "id": "gitpusher",
+      "name": "GitPusher",
+      "repo": "HyperJAK/GitPusher",
+      "visibility": "auto",
+      "knownPublic": true,
+      "lang": "Python",
+      "desc": "Pick a local folder and push it to a new GitHub repo"
+    },
+    {
+      "id": "passgenerator",
+      "name": "PassGenerator",
+      "repo": "HyperJAK/PassGenerator",
+      "visibility": "auto",
+      "knownPublic": true,
+      "lang": "C#",
+      "desc": "Small password generator for Windows"
+    },
+    {
+      "id": "car-dealership",
+      "name": "Car Dealership",
+      "repo": "HyperJAK/CarDealership-Maven-Runnable",
+      "visibility": "auto",
+      "knownPublic": true,
+      "lang": "Java",
+      "desc": "Java desktop app for a car dealership, packaged with Maven"
+    },
+    {
+      "id": "lingua-verifex",
+      "name": "Lingua-Verifex",
+      "repo": "HyperJAK/Lingua-Verifex",
+      "visibility": "auto",
+      "knownPublic": true,
+      "lang": "Java",
+      "desc": "UI for a theory-of-computation language checker"
+    },
+    {
+      "id": "youtube-downloader",
+      "name": "Youtube-Downloader",
+      "repo": "HyperJAK/Youtube-Downloader",
+      "visibility": "auto",
+      "knownPublic": true,
+      "lang": "Python",
+      "desc": "YouTube video downloader (deprecated)"
+    }
+  ],
+  "stack": {
+    "kicker": "Toolbox",
+    "title": "What I *reach for*",
+    "sub": "The tools I use to ship web apps, mobile apps and the services and hardware behind them.",
+    "cards": [
+      {
+        "id": "web",
+        "type": "chips",
+        "icon": "server",
+        "wide": false,
+        "title": "Web & backend",
+        "desc": "Interfaces, APIs and the databases under them.",
+        "chips": [
+          "TypeScript",
+          "React",
+          "Next.js",
+          "Angular",
+          "Node.js",
+          "C# / ASP.NET Core",
+          "FastAPI",
+          "Laravel",
+          "MySQL",
+          "Tailwind CSS"
+        ]
+      },
+      {
+        "id": "mobile",
+        "type": "chips",
+        "icon": "phone",
+        "wide": false,
+        "title": "Mobile & desktop",
+        "desc": "One codebase where it fits, native where it matters.",
+        "chips": [
+          "Flutter",
+          "Dart",
+          "React Native",
+          "Expo",
+          "Kotlin",
+          "Jetpack Compose",
+          "WPF",
+          "Java"
+        ]
+      },
+      {
+        "id": "infra",
+        "type": "chips",
+        "icon": "cloud",
+        "wide": false,
+        "title": "Infra & delivery",
+        "desc": "Self-hosted where I can, automated where I can't.",
+        "chips": [
+          "Docker",
+          "GitHub Actions",
+          "Self-hosted runners",
+          "Cloudflare Tunnel",
+          "Azure DevOps",
+          "Git",
+          "Jira",
+          "Figma"
+        ]
+      },
+      {
+        "id": "languages",
+        "type": "languages",
+        "icon": "chart",
+        "wide": true,
+        "title": "Languages across my repos",
+        "desc": "",
+        "chips": []
+      },
+      {
+        "id": "hardware",
+        "type": "chips",
+        "icon": "chip",
+        "wide": false,
+        "title": "Hardware & local AI",
+        "desc": "Software that talks to the machines around it.",
+        "chips": [
+          "Document scanners",
+          "Bluetooth printers",
+          "IP cameras",
+          "MediaMTX",
+          "Local LLMs"
+        ]
+      }
+    ]
+  },
+  "career": {
+    "kicker": "Career",
+    "title": "Where I've *worked*",
+    "sub": "The short version. The full story is on [LinkedIn](https://www.linkedin.com/in/james-abou-khalil/).",
+    "items": [
+      {
+        "id": "libanjus",
+        "when": "Now",
+        "current": true,
+        "role": "Full-Stack Developer",
+        "org": "LibanJus",
+        "desc": "Web, mobile and local AI apps, including software for document scanners, printers and IP cameras.",
+        "tags": [
+          "React",
+          "FastAPI",
+          "Expo"
+        ]
+      },
+      {
+        "id": "itxi",
+        "when": "May – Jul 2025",
+        "current": false,
+        "role": "Angular Frontend Trainee",
+        "org": "ITXI",
+        "desc": "Designed responsive HR dashboard and login pages with Material Design, from mobile up to 4K, and documented them in Jira.",
+        "tags": [
+          "Angular",
+          "Material UI",
+          "Playwright"
+        ]
+      },
+      {
+        "id": "ids",
+        "when": "Jul – Aug 2024",
+        "current": false,
+        "role": "Full-Stack Developer Intern",
+        "org": "IDS Fintech",
+        "desc": "Built an e-library web app: a .NET Core API with a code-first database, and a Next.js front end for browsing, search and borrowing.",
+        "tags": [
+          ".NET",
+          "Next.js"
+        ]
+      },
+      {
+        "id": "multilane",
+        "when": "Jun – Jul 2024",
+        "current": false,
+        "role": "WPF Framework Intern",
+        "org": "Multilane",
+        "desc": "Built three WPF apps, including a XAML, DSA and CSV conversion tool that saved the team about two hours of manual work a week.",
+        "tags": [
+          "C#",
+          "WPF"
+        ]
+      },
+      {
+        "id": "ua",
+        "when": "Since 2021",
+        "current": false,
+        "role": "Computer Science",
+        "org": "Université Antonine",
+        "desc": "Bachelor's degree. Most of the university projects in the archive above come from here.",
+        "tags": [
+          "Education"
+        ]
+      }
+    ]
+  },
+  "about": {
+    "kicker": "About",
+    "title": "A bit *about me*",
+    "paragraphs": [
+      "I'm James, **JAK** online, a **full-stack developer**. I build web, mobile and local AI apps, including software that drives document scanners, printers and IP cameras. I study Computer Science at Université Antonine.",
+      "When a tool I need doesn't exist or isn't good enough, I build my own. That's how **dropmesh** started: an encrypted way to move files between my phone and PCs with no cloud in between. I also work on [BakaMitai](https://github.com/zahichemaly/bakamitai-app) with a friend, and I self-host my own photos, notes and automation on hardware I control."
+    ],
+    "orbit": "Full-stack developer • Builder • ",
+    "portraitTag": "Online, probably coding"
+  },
+  "contact": {
+    "kicker": "Contact",
+    "title": "Have something\nworth *building?*",
+    "lede": "Hiring for a remote role, got an idea, or have a question about one of my projects? LinkedIn or email both reach me.",
+    "showLinkedin": true,
+    "showEmail": true,
+    "showGithub": true
+  }
+}

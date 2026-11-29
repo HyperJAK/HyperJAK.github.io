@@ -1,19 +1,75 @@
-/* James Abou Khalil · portfolio. Vanilla JS, no build step. */
-(() => {
+/* James Abou Khalil · portfolio. Vanilla JS, no build step. Content lives in content.json. */
+(async () => {
   "use strict";
 
-  const D = window.PORTFOLIO;
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
   const isMac = /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent);
-  const GH = `https://github.com/${D.github}`;
-  const repoUrl = (r) => `${GH}/${r}`;
-  const projectUrl = (p) => p.url || (p.private ? null : repoUrl(p.repo));
-  const color = (lang) => D.langColors[lang] || "#8b8b96";
   const esc = (s) =>
     String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+  /* -------------------------------------------------------------- content */
+
+  // content.json is the single source of truth. The editor (admin.html) writes a draft to
+  // localStorage and previews it with ?draft.
+  const DRAFT_KEY = "jak-portfolio-draft";
+  async function loadContent() {
+    if (new URLSearchParams(location.search).has("draft")) {
+      try {
+        const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+        if (d) return d;
+      } catch {}
+    }
+    // The minute stamp gets past GitHub Pages' 10-minute CDN cache, so edits show up quickly.
+    const res = await fetch("content.json?v=" + Math.floor(Date.now() / 60000), { cache: "no-cache" });
+    if (!res.ok) throw new Error("content.json " + res.status);
+    return res.json();
+  }
+
+  let C;
+  try {
+    C = await loadContent();
+  } catch (err) {
+    console.error(err);
+    document.documentElement.classList.remove("js");
+    $("#load-error")?.removeAttribute("hidden");
+    return;
+  }
+
+  const S = C.site;
+  const G = S.github;
+  const GH = `https://github.com/${G}`;
+  const LANG_COLORS = {
+    Dart: "#00b4ab", Kotlin: "#a97bff", TypeScript: "#3178c6", JavaScript: "#f1e05a", "React Native": "#61dafb",
+    "C#": "#3fb950", Java: "#b07219", Python: "#3572a5", PHP: "#7a86b8", CSS: "#c084fc", HTML: "#e34c26",
+    "C++": "#f34b7d", C: "#555555", Go: "#00add8", Rust: "#dea584", Swift: "#f05138", Ruby: "#cc342d",
+    Shell: "#89e051", PowerShell: "#5391fe", Vue: "#41b883", Svelte: "#ff3e00", Other: "#4a4a55",
+  };
+  const color = (lang) => LANG_COLORS[lang] || "#8b8b96";
+
+  // Tiny inline markdown for editable copy: **bold**, *accent*, [text](url), new lines.
+  const md = (s) =>
+    esc(s)
+      .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, t, u) =>
+        /^(https?:|mailto:|#)/i.test(u)
+          ? `<a class="inline" href="${u}"${u.startsWith("#") ? "" : ' target="_blank" rel="noopener"'}>${t}</a>`
+          : t
+      )
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/\*([^*]+)\*/g, "<em>$1</em>")
+      .replace(/\n/g, "<br>");
+
+  const fullName = (r) =>
+    String(r || "")
+      .trim()
+      .replace(/^https?:\/\/(www\.)?github\.com\//i, "")
+      .replace(/\.git$/i, "")
+      .replace(/\/+$/, "")
+      .split("/")
+      .slice(0, 2)
+      .join("/");
 
   /* ---------------------------------------------------------------- icons */
 
@@ -78,8 +134,8 @@
   <rect class="f" x="104" y="18" width="36" height="7" rx="3.5"/>
   <rect class="f" x="72" y="36" width="100" height="18" rx="9"/>
   <circle class="d" cx="83" cy="45" r="4"/><path class="d" d="m86 48 3 3"/>
-  <rect x="72" y="62" width="30" height="11" rx="5.5" fill="rgba(255,122,26,.25)"/>
-  <rect x="106" y="62" width="38" height="11" rx="5.5" fill="rgba(196,245,66,.2)"/>
+  <rect x="72" y="62" width="30" height="11" rx="5.5" fill="rgba(168, 85, 247,.25)"/>
+  <rect x="106" y="62" width="38" height="11" rx="5.5" fill="rgba(56, 189, 248,.2)"/>
   <rect class="f" x="148" y="62" width="24" height="11" rx="5.5"/>
   <rect x="72" y="82" width="48" height="66" rx="8" fill="url(#g-c1)"/>
   <rect x="124" y="82" width="48" height="66" rx="8" fill="url(#g-c2)"/>
@@ -178,57 +234,229 @@
 
   /* ------------------------------------------------------------ rendering */
 
+  // Live GitHub data (filled in later). Map of "owner/name" (lowercase) -> repo summary.
+  let LIVE = null;
+
+  // How a project or archive item should look right now.
+  //   visibility "private": always private, no link, no stars.
+  //   visibility "auto": public if GitHub lists the repo publicly (falls back to knownPublic
+  //   until the live data arrives); a custom url links even without a repo.
+  function stateOf(p) {
+    const fn = fullName(p.repo);
+    const live = fn && LIVE ? LIVE.get(fn.toLowerCase()) : null;
+    if (p.visibility === "private") return { href: null, priv: true, stars: 0, lang: p.lang || "" };
+    const pub = fn ? (LIVE ? !!live : !!p.knownPublic) : false;
+    const href = pub ? `https://github.com/${live ? live.fn : fn}` : p.url || null;
+    return {
+      href: p.url && pub ? p.url : href,
+      priv: !pub && !p.url,
+      stars: live ? live.s : 0,
+      lang: p.lang || (live && live.l) || "",
+    };
+  }
+
+  const ICONS = {
+    server: '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>',
+    phone: '<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',
+    cloud: '<path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.6 4.2 4.2 0 0 0 7 18Z"/>',
+    chart: '<path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/>',
+    chip: '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>',
+    compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+    code: '<path d="m8 6-6 6 6 6M16 6l6 6-6 6"/>',
+    database: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+    brain: '<path d="M9 3a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3h1V3zM15 3a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3h-1V3z"/>',
+    tool: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
+  };
+  const iconSvg = (k) =>
+    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k] || ICONS.code}</svg>`;
+
+  // Page chrome and metadata.
+  document.title = S.title || S.name;
+  $("#nav-name").textContent = S.shortName || S.name;
+  $(".nav-logo").setAttribute("aria-label", `${S.name}, back to top`);
+  $("#footer-name").textContent = S.name;
+
+  // Section kickers are numbered in page order.
+  const kicker = (n, label) => `<p class="kicker"><span class="num">${String(n).padStart(2, "0")}</span><span class="lbl">${esc(label)}</span></p>`;
+
+  // Hero.
+  const H = C.hero;
+  const status = $("#live-status");
+  $(".txt", status).innerHTML = md(H.status);
+  $("#hero-eyebrow").textContent = H.eyebrow;
+  const title = $(".hero-title");
+  title.setAttribute("aria-label", `${H.firstName} ${H.lastName}`);
+  title.innerHTML = `<span class="line" aria-hidden="true"><span class="word">${esc(H.firstName)}</span></span><span class="line" aria-hidden="true"><span class="word grad">${esc(H.lastName)}</span></span>`;
+  $("#hero-lede").innerHTML = `${esc(H.ledeBefore)} <span class="swap"><span class="swap-word">${esc((H.words || [""])[0])}</span></span> ${esc(H.ledeAfter)}`;
+  $("#cta-primary-label").textContent = H.primaryCta;
+  $("#cta-secondary").textContent = H.secondaryCta;
+  $("#hero-stack").textContent = H.stackLine;
+
+  // Marquee.
+  $(".marquee-group").innerHTML = (C.marquee || []).map((m) => `<span class="marquee-item">${esc(m)}</span>`).join("");
+
+  // Work.
+  const W = C.work;
+  $("#work-head").innerHTML = `${kicker(1, W.kicker)}<h2 class="h2 reveal">${md(W.title)}</h2>`;
+  $("#archive-title").textContent = W.archiveTitle;
+  $("#archive-all").href = `${GH}?tab=repositories`;
+
   const cardHTML = (p, i) => {
+    const st = stateOf(p);
     const links = (p.links || [])
+      .filter((l) => l.url && st.href)
       .map(
         (l) =>
-          `<a class="mini-btn${l.primary ? " primary" : ""}" href="${l.url}" target="_blank" rel="noopener">${l.primary ? I.download : I.github}${l.label}</a>`
+          `<a class="mini-btn${l.primary ? " primary" : ""}" href="${esc(l.url)}" target="_blank" rel="noopener">${l.primary ? I.download : I.github}${esc(l.label)}</a>`
       )
       .join("");
     return `
-<article class="card spot reveal ${p.size || ""}${projectUrl(p) ? "" : " no-link"}" data-cats="${p.cats.join(" ")}" style="--d:${((i % 4) * 0.07).toFixed(2)}s">
-  ${projectUrl(p) ? `<a class="card-link" href="${projectUrl(p)}" target="_blank" rel="noopener" aria-label="Open ${esc(p.name)}"></a>` : ""}
+<article class="card spot reveal ${p.size || ""}${st.href ? "" : " no-link"}" data-id="${esc(p.id)}" data-cats="${esc((p.cats || []).join(" "))}" style="--d:${((i % 4) * 0.07).toFixed(2)}s">
+  <a class="card-link" href="${esc(st.href || "#")}" target="_blank" rel="noopener" aria-label="Open ${esc(p.name)}"${st.href ? "" : " hidden"}></a>
   <div class="card-top">
-    <span class="lang"><i class="dot" style="--c:${color(p.lang)}"></i>${p.lang}</span>
+    <span class="lang"${st.lang ? "" : " hidden"}><i class="dot" style="--c:${color(st.lang)}"></i><span class="lang-name">${esc(st.lang)}</span></span>
     <span class="card-top-r">
-      ${p.url || p.private ? "" : `<span class="stars" data-repo="${p.repo}" title="GitHub stars"${p.stars ? "" : " hidden"}>${I.star}<b>${p.stars || 0}</b></span>`}
-      ${p.private ? `<span class="lock-tag" title="Private repository">Private</span>` : `<span class="arrow" aria-hidden="true">${I.right}</span>`}
+      <span class="stars" title="GitHub stars"${st.stars > 0 ? "" : " hidden"}>${I.star}<b>${st.stars}</b></span>
+      <span class="lock-tag" title="Private repository"${st.priv ? "" : " hidden"}>Private</span>
+      <span class="arrow" aria-hidden="true"${st.href ? "" : " hidden"}>${I.right}</span>
     </span>
   </div>
-  <div class="card-art">${ART[p.art] || ""}</div>
+  <div class="card-art">${ART[p.art] || ART.layers}</div>
   <div class="card-body">
-    ${p.badge ? `<span class="badge${p.badgeWarm ? " warm" : ""}">${p.badge}</span>` : ""}
-    <h3>${p.name}</h3>
-    <p>${p.desc}</p>
-    ${p.highlights ? `<ul class="hl">${p.highlights.map((h) => `<li>${h}</li>`).join("")}</ul>` : ""}
-    <div class="tags">${p.tags.map((t) => `<span class="tag">${t}</span>`).join("")}</div>
-    ${links ? `<div class="card-actions">${links}</div>` : ""}
+    ${p.badge ? `<span class="badge${p.badgeWarm ? " warm" : ""}">${esc(p.badge)}</span>` : ""}
+    <h3>${esc(p.name)}</h3>
+    <p>${md(p.desc)}</p>
+    ${p.highlights && p.highlights.length ? `<ul class="hl">${p.highlights.map((h) => `<li>${md(h)}</li>`).join("")}</ul>` : ""}
+    <div class="tags">${(p.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>
+    <div class="card-actions"${links ? "" : " hidden"}>${links}</div>
   </div>
 </article>`;
   };
 
   const grid = $("#projects");
-  grid.innerHTML = D.projects.map(cardHTML).join("");
+  grid.innerHTML = C.projects.map(cardHTML).join("");
 
+  const filters = [{ id: "all", label: "All" }, ...(W.filters || [])];
   const filtersEl = $("#filters");
-  filtersEl.innerHTML = D.filters
+  filtersEl.innerHTML = filters
     .map((f) => {
-      const n = f.id === "all" ? D.projects.length : D.projects.filter((p) => p.cats.includes(f.id)).length;
-      return `<button class="filter" type="button" data-filter="${f.id}" aria-pressed="${f.id === "all"}">${f.label}<span class="count">${n}</span></button>`;
+      const n = f.id === "all" ? C.projects.length : C.projects.filter((p) => (p.cats || []).includes(f.id)).length;
+      return n || f.id === "all"
+        ? `<button class="filter" type="button" data-filter="${esc(f.id)}" aria-pressed="${f.id === "all"}">${esc(f.label)}<span class="count">${n}</span></button>`
+        : "";
     })
     .join("");
 
-  $("#archive").innerHTML = D.archive
-    .map(
-      (a) => `
-<li class="reveal"><a class="archive-row" href="${repoUrl(a.repo)}" target="_blank" rel="noopener">
-  <span class="name">${a.name}</span>
-  <span class="desc">${a.desc}</span>
-  <span class="lang"><i class="dot" style="--c:${color(a.lang)}"></i>${a.lang}</span>
+  const archiveHTML = (a) => {
+    const st = stateOf(a);
+    return `
+<li class="reveal"><a class="archive-row${st.href ? "" : " is-private"}" data-id="${esc(a.id)}"${st.href ? ` href="${esc(st.href)}" target="_blank" rel="noopener"` : ""}>
+  <span class="name">${esc(a.name)}</span>
+  <span class="desc">${md(a.desc)}</span>
+  <span class="lang"><i class="dot" style="--c:${color(st.lang)}"></i><span class="lang-name">${esc(st.priv ? "Private" : st.lang)}</span></span>
   ${I.upRight}
-</a></li>`
+</a></li>`;
+  };
+  $("#archive").innerHTML = (C.archive || []).map(archiveHTML).join("");
+  $(".archive").hidden = !(C.archive || []).length;
+
+  // Update cards and archive rows in place once live GitHub data arrives
+  // (stars, public/private, language), without re-rendering them.
+  function syncProjects() {
+    C.projects.forEach((p) => {
+      const el = grid.querySelector(`.card[data-id="${CSS.escape(p.id)}"]`);
+      if (!el) return;
+      const st = stateOf(p);
+      const link = $(".card-link", el);
+      link.hidden = !st.href;
+      if (st.href) link.href = st.href;
+      el.classList.toggle("no-link", !st.href);
+      $(".arrow", el).hidden = !st.href;
+      $(".lock-tag", el).hidden = !st.priv;
+      const stars = $(".stars", el);
+      $("b", stars).textContent = st.stars;
+      stars.hidden = !(st.stars > 0);
+      const lang = $(".lang", el);
+      lang.hidden = !st.lang;
+      $(".lang-name", lang).textContent = st.lang;
+      $(".dot", lang).style.setProperty("--c", color(st.lang));
+      $(".card-actions", el).hidden = !st.href || !(p.links || []).length;
+    });
+    (C.archive || []).forEach((a) => {
+      const row = $(`#archive [data-id="${CSS.escape(a.id)}"]`);
+      if (!row) return;
+      const st = stateOf(a);
+      row.classList.toggle("is-private", !st.href);
+      if (st.href) {
+        row.href = st.href;
+        row.target = "_blank";
+        row.rel = "noopener";
+      } else row.removeAttribute("href");
+      $(".lang-name", row).textContent = st.priv ? "Private" : st.lang;
+      $(".dot", row).style.setProperty("--c", color(st.lang));
+    });
+  }
+
+  // Toolbox.
+  const K = C.stack;
+  $("#stack-head").innerHTML = `<div>${kicker(2, K.kicker)}<h2 class="h2 reveal">${md(K.title)}</h2></div><p class="section-sub reveal">${md(K.sub)}</p>`;
+  $("#stack-grid").innerHTML = (K.cards || [])
+    .map((c, i) => {
+      const d = `style="--d:${((i % 3) * 0.08).toFixed(2)}s"`;
+      const head = `<div class="stack-ic">${iconSvg(c.icon)}</div><h3>${esc(c.title)}</h3>`;
+      if (c.type === "languages")
+        return `<article class="stack-card${c.wide ? " wide" : ""} spot reveal" ${d}>${head}
+          <div class="langbar" id="langbar" role="img" aria-label="Share of primary languages across my GitHub repositories"></div>
+          <ul class="legend" id="legend"></ul>
+          <p class="src-note" id="lang-note">Primary language of each original public repo and collaboration on GitHub</p></article>`;
+      return `<article class="stack-card${c.wide ? " wide" : ""} spot reveal" ${d}>${head}${c.desc ? `<p>${md(c.desc)}</p>` : ""}
+        <div class="chips">${(c.chips || []).map((x) => `<span class="chip">${esc(x)}</span>`).join("")}</div></article>`;
+    })
+    .join("");
+
+  // Career.
+  const R = C.career;
+  $("#career-head").innerHTML = `<div>${kicker(3, R.kicker)}<h2 class="h2 reveal">${md(R.title)}</h2></div>${R.sub ? `<p class="section-sub reveal">${md(R.sub)}</p>` : ""}`;
+  $("#career-list").innerHTML = (R.items || [])
+    .map(
+      (x, i) => `
+<li class="xp spot reveal" style="--d:${(i * 0.06).toFixed(2)}s">
+  <span class="xp-when">${x.current ? '<span class="pulse" aria-hidden="true"></span>' : ""}${esc(x.when)}</span>
+  <div class="xp-main">
+    <h3>${esc(x.role)}${x.org ? ` <span>· ${esc(x.org)}</span>` : ""}</h3>
+    ${x.desc ? `<p>${md(x.desc)}</p>` : ""}
+  </div>
+  <div class="xp-tags">${(x.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>
+</li>`
     )
     .join("");
+  $("#experience").hidden = !(R.items || []).length;
+
+  // About.
+  const A = C.about;
+  $("#about-head").innerHTML = `${kicker(4, A.kicker)}<h2 class="h2 reveal">${md(A.title)}</h2>`;
+  $("#about-body").innerHTML = (A.paragraphs || [])
+    .map((p, i) => `<p class="reveal"${i === 0 ? ' style="margin-top:32px"' : ""}>${md(p)}</p>`)
+    .join("");
+  $("#orbit-text").textContent = A.orbit;
+  $("#portrait-tag-text").textContent = A.portraitTag;
+  $("#portrait-img").alt = `${S.name}'s avatar`;
+  $("#term-title").textContent = `~/${G} · recent activity`;
+
+  // Contact.
+  const T = C.contact;
+  $("#contact-kicker").outerHTML = kicker(5, T.kicker);
+  $("#contact-title").innerHTML = md(T.title);
+  $("#contact-lede").innerHTML = md(T.lede);
+  const li = $("#btn-linkedin");
+  li.href = S.linkedin;
+  li.hidden = !T.showLinkedin || !S.linkedin;
+  const em = $("#btn-email");
+  em.href = "mailto:" + S.email;
+  em.hidden = !T.showEmail || !S.email;
+  const gb = $("#btn-github");
+  gb.href = GH;
+  gb.hidden = !T.showGithub;
 
   // Seamless marquee: clone the group once.
   const group = $(".marquee-group");
@@ -347,7 +575,7 @@
     const box = $(".swap");
     const word = $(".swap-word");
     if (!box || !word) return;
-    const words = D.heroWords;
+    const words = H.words || [];
     let i = 0;
     const fit = () => (box.style.width = word.getBoundingClientRect().width + "px");
     fit();
@@ -385,8 +613,8 @@
     let t = 0;
     const P = { x: -1e4, y: -1e4, tx: 0, ty: 0, active: false, last: 0 };
     const G = [110, 110, 124];
-    const O = [255, 122, 26];
-    const L = [196, 245, 66];
+    const O = [168, 85, 247];
+    const L = [56, 189, 248];
     const grays = Array.from({ length: 51 }, (_, k) => `rgba(150,150,166,${(k / 50).toFixed(2)})`);
 
     function build() {
@@ -457,7 +685,7 @@
           ctx.arc(x, y, 0.9 + k * 2.2, 0, 6.2832);
           ctx.fill();
         } else if (wave > 0.93) {
-          ctx.fillStyle = `rgba(255,140,60,${((wave - 0.93) * 6).toFixed(3)})`;
+          ctx.fillStyle = `rgba(168, 85, 247,${((wave - 0.93) * 6).toFixed(3)})`;
           ctx.fillRect(x - 1, y - 1, 2, 2);
         } else {
           ctx.fillStyle = grays[Math.round(a * 50)];
@@ -627,11 +855,13 @@
     el.dataset.target = value;
     if (statsShown) countTo(el, value);
   }
-  setStat("years", new Date().getFullYear() - D.githubSince);
+  // Whole years since codingSince, so it ticks up by itself every year.
+  const since = new Date(S.codingSince || "2021-09-01");
+  setStat("years", Math.max(0, Math.floor((Date.now() - since.getTime()) / (365.25 * 864e5))));
 
   /* ---------------------------------------------------------- language bar */
 
-  const FALLBACK_LANGS = { JavaScript: 7, "C#": 4, Java: 4, Python: 2, CSS: 2 };
+  const FALLBACK_LANGS = { JavaScript: 7, "C#": 4, Java: 4, Python: 2, CSS: 2, Kotlin: 1, "C++": 1 };
   function renderLangs(counts) {
     const bar = $("#langbar");
     const legend = $("#legend");
@@ -657,7 +887,7 @@
     const key = "gh:" + path;
     try {
       const c = JSON.parse(sessionStorage.getItem(key) || "null");
-      if (c && Date.now() - c.t < 10 * 60 * 1000) return c.v;
+      if (c && Date.now() - c.t < 2 * 60 * 1000) return c.v;
     } catch {}
     const res = await fetch("https://api.github.com" + path, { headers: { Accept: "application/vnd.github+json" } });
     if (!res.ok) throw new Error("GitHub API " + res.status);
@@ -687,31 +917,31 @@
     return "just now";
   };
 
-  gh(`/users/${D.github}/repos?per_page=100&type=owner`, (list) =>
-    list.map((r) => ({ n: r.name, s: r.stargazers_count, l: r.language, f: r.fork }))
+  // One request returns every public repo you own or collaborate on: stars, language,
+  // fork flag. Anything missing from it is private (or gone), so cards switch to "Private".
+  gh(`/users/${G}/repos?per_page=100&type=all&sort=pushed`, (list) =>
+    list.map((r) => ({ fn: r.full_name, o: r.owner.login, s: r.stargazers_count, l: r.language, f: r.fork }))
   )
     .then((repos) => {
-      const byName = new Map(repos.map((r) => [r.n.toLowerCase(), r]));
-      $$(".stars[data-repo]").forEach((el) => {
-        const r = byName.get(el.dataset.repo.toLowerCase());
-        if (!r) return;
-        $("b", el).textContent = r.s;
-        el.hidden = r.s < 1;
-      });
-      const own = repos.filter((r) => !r.f);
+      LIVE = new Map(repos.map((r) => [r.fn.toLowerCase(), r]));
+      syncProjects();
+      const mine = (r) => r.o.toLowerCase() === G.toLowerCase();
+      const own = repos.filter((r) => !r.f && mine(r));
+      const collab = repos.filter((r) => !r.f && !mine(r));
       setStat("repos", own.length);
       setStat("stars", own.reduce((s, r) => s + r.s, 0));
       const langs = {};
-      own.forEach((r) => r.l && (langs[r.l] = (langs[r.l] || 0) + 1));
+      [...own, ...collab].forEach((r) => r.l && (langs[r.l] = (langs[r.l] || 0) + 1));
       setStat("langs", Object.keys(langs).length);
       if (Object.keys(langs).length) renderLangs(langs);
       const note = $("#lang-note");
-      if (note) note.textContent = `Live from the GitHub API · primary language of ${own.length} original repos`;
+      if (note)
+        note.textContent = `Live from the GitHub API · primary language of ${own.length} original repos and ${collab.length} collaborations`;
     })
     .catch(() => {});
 
   const EVENT_TYPES = new Set(["PushEvent", "CreateEvent", "ReleaseEvent", "PullRequestEvent", "IssuesEvent", "WatchEvent", "ForkEvent", "PublicEvent"]);
-  gh(`/users/${D.github}/events/public?per_page=40`, (list) =>
+  gh(`/users/${G}/events/public?per_page=40`, (list) =>
     list
       .filter((e) => EVENT_TYPES.has(e.type))
       .slice(0, 12)
@@ -736,7 +966,7 @@
     .catch(() => renderActivity(null));
 
   function repoLink(full) {
-    const name = full && full.startsWith(D.github + "/") ? full.slice(D.github.length + 1) : full;
+    const name = full && full.startsWith(G + "/") ? full.slice(G.length + 1) : full;
     return `<a href="https://github.com/${esc(full)}" target="_blank" rel="noopener">${esc(name)}</a>`;
   }
 
@@ -773,12 +1003,12 @@
   function renderActivity(events) {
     const list = $("#activity");
     if (!list) return;
-    const head = `<li><span class="t">~</span><span class="ev"><span class="prompt">$</span> gh activity --user ${esc(D.github)}</span></li>`;
+    const head = `<li><span class="t">~</span><span class="ev"><span class="prompt">$</span> gh activity --user ${esc(G)}</span></li>`;
     const tail = (d) => `<li style="--d:${d}s"><span class="t">~</span><span class="ev"><span class="prompt">$</span> <span class="caret"></span></span></li>`;
     if (!events || !events.length) {
       list.innerHTML =
         head +
-        `<li style="--d:.1s"><span class="t">!</span><span class="ev">GitHub didn't answer just now. Everything is on <a href="${GH}" target="_blank" rel="noopener">github.com/${esc(D.github)}</a></span></li>` +
+        `<li style="--d:.1s"><span class="t">!</span><span class="ev">GitHub didn't answer just now. Everything is on <a href="${GH}" target="_blank" rel="noopener">github.com/${esc(G)}</a></span></li>` +
         tail(0.2);
       return;
     }
@@ -794,7 +1024,7 @@
 
     const push = events.find((e) => e.type === "PushEvent");
     const chip = $("#live-status");
-    if (push && chip) {
+    if (push && chip && C.hero.statusLive !== false) {
       const name = push.repo.split("/").pop();
       chip.href = `https://github.com/${push.repo}`;
       $(".txt", chip).innerHTML = `Latest push to <b>${esc(name)}</b> · ${esc(longAgo(push.at))}`;
@@ -837,7 +1067,7 @@
     }
   };
 
-  const COMMANDS = [
+  const buildCommands = () => [
     ...[
       ["Selected work", "#work"],
       ["Toolbox", "#stack"],
@@ -846,13 +1076,18 @@
       ["Contact", "#contact"],
       ["Back to top", "#home"],
     ].map(([title, h]) => ({ group: "Go to", title, icon: I.hash, run: () => go(h) })),
-    ...D.projects.filter(projectUrl).map((p) => ({ group: "Projects", title: p.name, hint: p.lang, icon: I.code, run: () => openUrl(projectUrl(p)) })),
-    { group: "Links", title: "GitHub profile", hint: `@${D.github}`, icon: I.github, run: () => openUrl(GH) },
-    { group: "Links", title: "LinkedIn", hint: "in/" + D.linkedinHandle, icon: I.linkedin, run: () => openUrl(D.linkedin) },
-    { group: "Links", title: "Email", hint: D.email, icon: I.copy, run: () => { closePalette(); location.href = "mailto:" + D.email; } },
-    { group: "Links", title: "Source code of this site", icon: I.code, run: () => openUrl(repoUrl(`${D.github}.github.io`)) },
+    ...C.projects
+      .map((p) => [p, stateOf(p)])
+      .filter(([, st]) => st.href)
+      .map(([p, st]) => ({ group: "Projects", title: p.name, hint: st.lang, icon: I.code, run: () => openUrl(st.href) })),
+    { group: "Links", title: "GitHub profile", hint: `@${G}`, icon: I.github, run: () => openUrl(GH) },
+    ...(S.linkedin ? [{ group: "Links", title: "LinkedIn", hint: S.linkedin.replace(/^https?:\/\/(www\.)?linkedin\.com\//, "").replace(/\/$/, ""), icon: I.linkedin, run: () => openUrl(S.linkedin) }] : []),
+    ...(S.email ? [{ group: "Links", title: "Email", hint: S.email, icon: I.copy, run: () => { closePalette(); location.href = "mailto:" + S.email; } }] : []),
+    { group: "Links", title: "Source code of this site", icon: I.code, run: () => openUrl(`${GH}/${S.repo}`) },
     { group: "Actions", title: "Copy link to this site", icon: I.copy, run: copyLink },
   ];
+
+  let COMMANDS = buildCommands();
 
   function fuzzy(q, text) {
     const t = text.toLowerCase();
@@ -902,6 +1137,7 @@
   function openPalette() {
     if (!palette.hidden) return;
     lastFocus = document.activeElement;
+    COMMANDS = buildCommands();
     palette.hidden = false;
     pInput.value = "";
     sel = 0;
@@ -953,8 +1189,8 @@
   /* ------------------------------------------------------------- console */
 
   console.log(
-    "%c● ●%c  Hey, fellow dev.\n\nThis site is hand-written HTML, CSS and vanilla JS.\nSource: " + repoUrl(`${D.github}.github.io`),
-    "color:#c4f542;font-size:18px;font-weight:bold",
-    "color:#ff7a1a;font-size:13px"
+    "%c● ●%c  Hey, fellow dev.\n\nThis site is hand-written HTML, CSS and vanilla JS.\nSource: " + `${GH}/${S.repo}`,
+    "color:#38bdf8;font-size:18px;font-weight:bold",
+    "color:#a855f7;font-size:13px"
   );
 })();
