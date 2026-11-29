@@ -416,8 +416,8 @@
         "web",
         "mobile"
       ],
-      "badge": "",
-      "badgeWarm": false,
+      "badge": "ITXI training project",
+      "badgeWarm": true,
       "desc": "An internal HR system to streamline workflows, centralize data, and support decision-making across teams.",
       "highlights": [
         "Built a prototype Angular/TypeScript project as part of the selection process for the training program, followed by completing the Gmail certification course",
