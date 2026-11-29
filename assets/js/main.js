@@ -1143,13 +1143,15 @@
         tail(0.2);
       return;
     }
+    // Take the newest N events, then print them oldest first so the latest one sits
+    // at the bottom, right above the prompt, like a real terminal.
     events = events.slice().sort((a, b) => new Date(b.at) - new Date(a.at));
     const rows = events
+      .map((e) => [e, eventLine(e)])
+      .filter(([, line]) => line)
       .slice(0, ACT_ROWS)
-      .map((e, i) => {
-        const line = eventLine(e);
-        return line ? `<li style="--d:${(0.08 * (i + 1)).toFixed(2)}s"><span class="t">${shortAgo(e.at)}</span><span class="ev">${line}</span></li>` : "";
-      })
+      .reverse()
+      .map(([e, line], i) => `<li style="--d:${(0.08 * (i + 1)).toFixed(2)}s"><span class="t">${shortAgo(e.at)}</span><span class="ev">${line}</span></li>`)
       .join("");
     list.innerHTML = head + rows + tail(0.7);
 
