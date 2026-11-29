@@ -102,7 +102,7 @@
       "knownPublic": false,
       "url": "",
       "lang": "Dart",
-      "size": "xl",
+      "size": "wide",
       "art": "mesh",
       "cats": [
         "mobile",
@@ -134,7 +134,7 @@
       "knownPublic": true,
       "url": "",
       "lang": "Kotlin",
-      "size": "tall",
+      "size": "wide",
       "art": "phone",
       "cats": [
         "mobile"
@@ -264,7 +264,7 @@
       "knownPublic": false,
       "url": "",
       "lang": "TypeScript",
-      "size": "",
+      "size": "wide",
       "art": "weather",
       "cats": [
         "web"
@@ -349,7 +349,7 @@
       "knownPublic": true,
       "url": "",
       "lang": "JavaScript",
-      "size": "",
+      "size": "wide",
       "art": "lock",
       "cats": [
         "mobile",
