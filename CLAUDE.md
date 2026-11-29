@@ -20,7 +20,7 @@ All copy lives in `content.json`; `index.html` is a skeleton that `main.js` fill
 | Path | What |
 | --- | --- |
 | `content.json` | **Content:** site facts and links, hero, marquee, work filters, projects, archive, toolbox cards, career, about, contact |
-| `admin.html`, `assets/js/admin.js`, `assets/css/admin.css` | The editor: token sign-in (only the account in `site.github`, needs push access), form editors, drag and drop, live preview via `index.html?draft` (reads localStorage `jak-portfolio-draft`), publish via the Contents API |
+| `admin.html`, `assets/js/admin.js`, `assets/css/admin.css` | The editor: token sign-in (only the account in `site.github`, needs push access), form editors, drag and drop, live preview via `index.html?draft` (reads localStorage `jak-portfolio-draft`), publish via the Contents API. The preview follows the editor: `targetPreview()` scrolls the iframe to the open section or to the element with the open item's `data-id` (cards, archive rows, toolbox cards, career rows, stats, buttons all carry one; keep it on anything new). The preview column is resizable (`.split` handle, width in localStorage `jak-admin-preview-width`) |
 | `index.html` | Skeleton with ids that main.js fills, meta/OG tags (static), shared SVG gradients |
 | `assets/js/main.js` | Rendering, `ART` illustrations, hero dot field, filters, reveal animations, live GitHub data, command menu (Ctrl/⌘+K or `/`) |
 | `assets/css/style.css` | All styles. Design tokens in `:root` at the top; Career timeline and private-card styles at the bottom |

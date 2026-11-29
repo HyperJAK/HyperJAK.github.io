@@ -146,7 +146,7 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
   background: rgba(129, 140, 248, 0.1); border-bottom: 1px solid rgba(129, 140, 248, 0.25);
 }
 
-.layout { min-height: 0; display: grid; grid-template-columns: 220px minmax(380px, 1fr) minmax(420px, 1.15fr); }
+.layout { min-height: 0; display: grid; grid-template-columns: 220px minmax(340px, 1fr) var(--pw, minmax(420px, 1.15fr)); }
 .layout.no-preview { grid-template-columns: 220px 1fr; }
 .layout.no-preview .preview { display: none; }
 
@@ -186,7 +186,7 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 .item-title .meta { font-family: var(--mono); font-size: 12px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .item-body { padding: 6px 16px 18px; display: grid; gap: 14px; border-top: 1px solid var(--border); padding-top: 16px; }
 
-.preview { border-left: 1px solid var(--border); background: #030304; display: grid; place-items: stretch; min-height: 0; }
+.preview { position: relative; border-left: 1px solid var(--border); background: #030304; display: grid; place-items: stretch; min-height: 0; }
 .preview-frame-wrap { height: 100%; display: grid; place-items: center; overflow: hidden; }
 .preview iframe { width: 100%; height: 100%; border: 0; background: var(--bg); }
 .preview.mobile .preview-frame-wrap { padding: 20px; }
@@ -238,3 +238,17 @@ textarea.code { font-family: var(--mono); font-size: 12.5px; }
 .art-preview.fit-wide .art-preview-img { width: min(340px, 90%); }
 .art-preview.fit-full .art-preview-img { width: 100%; }
 .row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---------- Preview resize handle ---------- */
+
+.split {
+  position: absolute; left: -5px; top: 0; bottom: 0; z-index: 5; width: 10px; cursor: col-resize;
+  touch-action: none; outline: none;
+}
+.split::after {
+  content: ""; position: absolute; left: 4px; top: 50%; width: 2px; height: 44px; margin-top: -22px;
+  border-radius: 2px; background: var(--border-2); transition: background 0.2s, height 0.2s, margin 0.2s;
+}
+.split:hover::after, .split:focus-visible::after, .layout.resizing .split::after { background: var(--purple); height: 88px; margin-top: -44px; }
+.layout.resizing { cursor: col-resize; user-select: none; }
+.layout.resizing iframe { pointer-events: none; }

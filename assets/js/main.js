@@ -365,7 +365,7 @@
         const ext = b.newTab ?? /^https?:/i.test(url);
         const icon = BTN_ICONS[b.icon] || "";
         const after = b.icon === "arrow" || b.icon === "link";
-        return `<a class="btn ${b.style === "ghost" ? "btn-ghost" : "btn-primary"}${big ? " btn-lg" : ""} magnetic" href="${esc(url)}"${ext ? ' target="_blank" rel="noopener"' : ""}>${after ? "" : icon}${esc(b.label)}${after ? icon : ""}</a>`;
+        return `<a class="btn ${b.style === "ghost" ? "btn-ghost" : "btn-primary"}${big ? " btn-lg" : ""} magnetic" data-id="${esc(b.id || "")}" href="${esc(url)}"${ext ? ' target="_blank" rel="noopener"' : ""}>${after ? "" : icon}${esc(b.label)}${after ? icon : ""}</a>`;
       })
       .join("");
 
@@ -499,11 +499,11 @@
       const d = `style="--d:${((i % 3) * 0.08).toFixed(2)}s"`;
       const head = `<div class="stack-ic">${iconSvg(c.icon)}</div><h3>${esc(c.title)}</h3>`;
       if (c.type === "languages")
-        return `<article class="stack-card langcard${c.wide ? " wide" : ""} spot reveal" data-card="${esc(c.id)}" ${d}>${head}${c.desc ? `<p>${md(c.desc)}</p>` : ""}
+        return `<article class="stack-card langcard${c.wide ? " wide" : ""} spot reveal" data-card="${esc(c.id)}" data-id="${esc(c.id)}" ${d}>${head}${c.desc ? `<p>${md(c.desc)}</p>` : ""}
           <div class="langbar" role="img" aria-label="Share of primary languages across GitHub repositories"></div>
           <ul class="legend"></ul>
           <p class="src-note"${c.note === "" ? " hidden" : ""}>${esc(c.note || "Primary language of each public repo on GitHub")}</p></article>`;
-      return `<article class="stack-card${c.wide ? " wide" : ""} spot reveal" ${d}>${head}${c.desc ? `<p>${md(c.desc)}</p>` : ""}
+      return `<article class="stack-card${c.wide ? " wide" : ""} spot reveal" data-id="${esc(c.id)}" ${d}>${head}${c.desc ? `<p>${md(c.desc)}</p>` : ""}
         <div class="chips">${(c.chips || []).map((x) => `<span class="chip">${esc(x)}</span>`).join("")}</div></article>`;
     })
     .join("");
@@ -514,7 +514,7 @@
   $("#career-list").innerHTML = (R.items || [])
     .map(
       (x, i) => `
-<li class="xp spot reveal" style="--d:${(i * 0.06).toFixed(2)}s">
+<li class="xp spot reveal" data-id="${esc(x.id || "")}" style="--d:${(i * 0.06).toFixed(2)}s">
   <span class="xp-when">${x.current ? '<span class="pulse" aria-hidden="true"></span>' : ""}${esc(x.when)}</span>
   <div class="xp-main">
     <h3>${esc(x.role)}${x.org ? ` <span>· ${esc(x.org)}</span>` : ""}</h3>
@@ -538,7 +538,7 @@
   const STAT_DEFAULT = { years: 5, repos: 21, stars: 24, langs: 7 };
   const stats = A.stats || [];
   $(".stats").innerHTML = stats
-    .map((x) => `<div class="stat spot"><b data-stat="${esc(x.type)}" data-target="${STAT_DEFAULT[x.type] ?? 0}"${x.type === "years" ? ' data-suffix="+"' : ""}>${STAT_DEFAULT[x.type] ?? 0}${x.type === "years" ? "+" : ""}</b><span>${esc(x.label)}</span></div>`)
+    .map((x) => `<div class="stat spot" data-id="${esc(x.id || "")}"><b data-stat="${esc(x.type)}" data-target="${STAT_DEFAULT[x.type] ?? 0}"${x.type === "years" ? ' data-suffix="+"' : ""}>${STAT_DEFAULT[x.type] ?? 0}${x.type === "years" ? "+" : ""}</b><span>${esc(x.label)}</span></div>`)
     .join("");
   $(".stats").hidden = !stats.length;
   $(".stats").style.gridTemplateColumns = stats.length ? `repeat(${Math.min(stats.length, 4)}, minmax(0, 1fr))` : "";

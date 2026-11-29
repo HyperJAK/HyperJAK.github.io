@@ -342,9 +342,115 @@
       try {
         frame.contentWindow.scrollTo({ top: y, behavior: "instant" });
       } catch {}
+      // Keep what you're editing on screen: only jump if it scrolled out of view.
+      setTimeout(() => focusPreview({ smooth: false, onlyIfHidden: true, flash: false }), 60);
     };
     frame.src = "index.html?draft&t=" + Date.now();
   }
+
+  // What the preview should show: the open section, or the item you just opened.
+  let previewTarget = { section: "hero", id: null };
+  const SECTION_SEL = {
+    site: "#home", hero: "#home", marquee: ".marquee", work: "#work", illustrations: "#work",
+    stack: "#stack", career: "#experience", about: "#about", activity: ".term", contact: "#contact",
+  };
+  function targetPreview(sectionId, itemId) {
+    // An uploaded illustration has no element of its own: show the first card that uses it.
+    if (sectionId === "illustrations" && itemId) {
+      const user = [...doc.projects, ...doc.archive].find((p) => p.art === "u:" + itemId);
+      itemId = user ? user.id : null;
+    }
+    previewTarget = { section: sectionId, id: itemId || null };
+    focusPreview({ smooth: true, flash: !!itemId });
+  }
+  function focusPreview({ smooth = true, onlyIfHidden = false, flash = true, tries = 6 } = {}) {
+    if ($("#layout").classList.contains("no-preview")) return;
+    let d;
+    try {
+      d = frame.contentDocument;
+    } catch {
+      return;
+    }
+    const sel = previewTarget.id ? `[data-id="${CSS.escape(previewTarget.id)}"]` : SECTION_SEL[previewTarget.section] || "#home";
+    let el = d && d.querySelector(sel);
+    if (el && previewTarget.id && el.closest("[hidden]")) el = null; // e.g. filtered out or in a hidden section
+    if (!el && previewTarget.id) el = d && d.querySelector(SECTION_SEL[previewTarget.section] || "#home");
+    if (!el) {
+      // The preview may still be rendering; try again shortly.
+      if (tries > 0) setTimeout(() => focusPreview({ smooth, onlyIfHidden, flash, tries: tries - 1 }), 120);
+      return;
+    }
+    const win = frame.contentWindow;
+    const r = el.getBoundingClientRect();
+    if (onlyIfHidden && r.top >= 0 && r.bottom <= win.innerHeight) return;
+    if (onlyIfHidden && r.top < win.innerHeight && r.bottom > 0 && r.height > win.innerHeight * 0.6) return;
+    const top = previewTarget.id
+      ? win.scrollY + r.top - Math.max(80, (win.innerHeight - Math.min(r.height, win.innerHeight)) / 2)
+      : win.scrollY + r.top - 20;
+    win.scrollTo({ top: Math.max(0, top), behavior: smooth ? "smooth" : "instant" });
+    if (flash && previewTarget.id)
+      setTimeout(() => {
+        el.classList.add("in");
+        el.animate?.(
+          [{ boxShadow: "0 0 0 3px rgba(157,107,255,.95)" }, { boxShadow: "0 0 0 3px rgba(157,107,255,0)" }],
+          { duration: 1600, easing: "ease-out" }
+        );
+      }, smooth ? 450 : 0);
+  }
+
+  /* --------------------------------------------------- resizable preview */
+
+  // Drag the preview's left edge to resize it. Double-click the handle to reset.
+  const PW_KEY = "jak-admin-preview-width";
+  const layoutEl = $("#layout");
+  const split = h("div", { class: "split", role: "separator", "aria-orientation": "vertical", "aria-label": "Resize preview", tabindex: "0", title: "Drag to resize. Double-click to reset." });
+  $("#preview").prepend(split);
+  const clampPw = (w) => {
+    const total = layoutEl.getBoundingClientRect().width;
+    return Math.round(Math.min(Math.max(w, 320), Math.max(320, total - 220 - 340)));
+  };
+  const setPw = (w, save) => {
+    if (w == null) {
+      layoutEl.style.removeProperty("--pw");
+      localStorage.removeItem(PW_KEY);
+      return;
+    }
+    const v = clampPw(w);
+    layoutEl.style.setProperty("--pw", v + "px");
+    split.setAttribute("aria-valuenow", String(v));
+    if (save) localStorage.setItem(PW_KEY, String(v));
+  };
+  const savedPw = parseInt(localStorage.getItem(PW_KEY), 10);
+  if (savedPw) setPw(savedPw);
+  split.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    split.setPointerCapture(e.pointerId);
+    layoutEl.classList.add("resizing");
+    const right = layoutEl.getBoundingClientRect().right;
+    const move = (ev) => setPw(right - ev.clientX);
+    const up = () => {
+      layoutEl.classList.remove("resizing");
+      split.removeEventListener("pointermove", move);
+      split.removeEventListener("pointerup", up);
+      split.removeEventListener("pointercancel", up);
+      const v = parseInt(layoutEl.style.getPropertyValue("--pw"), 10);
+      if (v) localStorage.setItem(PW_KEY, String(v));
+    };
+    split.addEventListener("pointermove", move);
+    split.addEventListener("pointerup", up);
+    split.addEventListener("pointercancel", up);
+  });
+  split.addEventListener("dblclick", () => setPw(null));
+  split.addEventListener("keydown", (e) => {
+    const step = e.shiftKey ? 80 : 24;
+    const cur = $("#preview").getBoundingClientRect().width;
+    if (e.key === "ArrowLeft") (e.preventDefault(), setPw(cur + step, true));
+    else if (e.key === "ArrowRight") (e.preventDefault(), setPw(cur - step, true));
+  });
+  addEventListener("resize", () => {
+    const v = parseInt(layoutEl.style.getPropertyValue("--pw"), 10);
+    if (v) setPw(v);
+  });
 
   $$("[data-device]").forEach((b) =>
     b.addEventListener("click", () => {
@@ -584,7 +690,12 @@
         "div",
         { class: "item-head" },
         handle,
-        h("button", { type: "button", class: "item-title", "aria-expanded": String(isOpen), onclick: () => (open.has(it.id) ? open.delete(it.id) : open.add(it.id), render()) }, titleEl, metaEl),
+        h("button", { type: "button", class: "item-title", "aria-expanded": String(isOpen), onclick: () => {
+          const opening = !open.has(it.id);
+          opening ? open.add(it.id) : open.delete(it.id);
+          render();
+          if (opening) targetPreview(section, it.id);
+        } }, titleEl, metaEl),
         cfg.extraTools ? cfg.extraTools(it, arr, i) : null,
         h("button", { type: "button", class: "tool", title: "Move up", disabled: i === 0, onclick: () => moveItem(arr, i, arr, i - 1, cfg) }, "↑"),
         h("button", { type: "button", class: "tool", title: "Move down", disabled: i === arr.length - 1, onclick: () => moveItem(arr, i, arr, i + 2, cfg) }, "↓"),
@@ -713,6 +824,7 @@
     render();
     const target = itemId ? $(`.item[data-id="${CSS.escape(itemId)}"]`) : $("#editor h2");
     target?.scrollIntoView({ block: itemId ? "center" : "start", behavior: "smooth" });
+    targetPreview(id, itemId);
   }
 
   function render() {
