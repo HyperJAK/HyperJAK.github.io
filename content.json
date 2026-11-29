@@ -87,6 +87,10 @@
       {
         "id": "desktop",
         "label": "Desktop & tools"
+      },
+      {
+        "id": "infra",
+        "label": "Infra & cloud"
       }
     ],
     "showArchive": true,
@@ -257,6 +261,39 @@
       ]
     },
     {
+      "repo": "",
+      "visibility": "private",
+      "knownPublic": false,
+      "url": "",
+      "badgeWarm": false,
+      "links": [],
+      "id": "homelab",
+      "name": "Homelab",
+      "lang": "Docker",
+      "size": "full",
+      "art": "homelab",
+      "cats": [
+        "infra"
+      ],
+      "badge": "Self-hosted",
+      "desc": "The server at home that runs my own services, reachable from my PC on the local network and from my phone anywhere.",
+      "highlights": [
+        "Immich for my own photo backup, instead of a cloud service",
+        "A Minecraft server I manage through the Pterodactyl web panel",
+        "Cockpit on its own port to manage the server itself from a browser",
+        "Reached from outside through Cloudflare Tunnel; also runs a Notesnook sync server and n8n",
+        "Tried hosting Counter-Strike 1.6 and Counter-Strike: Source servers on it too"
+      ],
+      "tags": [
+        "Docker",
+        "Linux",
+        "Immich",
+        "Pterodactyl",
+        "Cockpit",
+        "Cloudflare Tunnel"
+      ]
+    },
+    {
       "id": "weather-shop",
       "name": "Weather & Shop",
       "repo": "",
@@ -342,6 +379,67 @@
       "links": []
     },
     {
+      "repo": "",
+      "visibility": "private",
+      "knownPublic": false,
+      "url": "",
+      "badgeWarm": false,
+      "links": [],
+      "id": "eshop-azure",
+      "name": "eShop on Azure",
+      "lang": "C#",
+      "size": "wide",
+      "art": "cart",
+      "cats": [
+        "web",
+        "backend",
+        "infra"
+      ],
+      "badge": "Team lead · University",
+      "desc": "A full online shop built by a team of four for a university cloud computing course, on Microsoft’s .NET eShopOnWeb and hosted on Azure.",
+      "highlights": [
+        "Managed the team: split the work, wrote the tickets and tracked them to done",
+        "Wrote the largest share of the code and made the most commits",
+        "Code in Azure DevOps, site deployed to Azure"
+      ],
+      "tags": [
+        ".NET",
+        "ASP.NET Core",
+        "Azure",
+        "Azure DevOps"
+      ]
+    },
+    {
+      "repo": "HyperJAK/Kinovea-betterUI",
+      "visibility": "auto",
+      "knownPublic": true,
+      "url": "",
+      "badgeWarm": false,
+      "links": [],
+      "id": "kinovea-fluent",
+      "name": "Kinovea, redesigned",
+      "lang": "C#",
+      "size": "wide",
+      "art": "video",
+      "cats": [
+        "desktop"
+      ],
+      "badge": "Fork",
+      "desc": "My fork of Kinovea, the open-source video analysis tool for sport, with a modern Windows 11 look.",
+      "highlights": [
+        "Redesigned the workspace with Windows 11 Fluent controls and a shared dark theme",
+        "Refined the media browser and unified the playback icons",
+        "Fixed exports to support exact frame intervals and full-size image sequences",
+        "Made the UI checks run in CI on a real WinForms message loop"
+      ],
+      "tags": [
+        "C#",
+        "WinForms",
+        "Fluent design",
+        "Dark theme"
+      ]
+    },
+    {
       "id": "secure-sign-in",
       "name": "Travel Booking App",
       "repo": "HyperJAK/MobileDevFinalProj-reactNative",
@@ -401,6 +499,92 @@
         "Windows"
       ],
       "links": []
+    },
+    {
+      "repo": "",
+      "visibility": "private",
+      "knownPublic": false,
+      "url": "",
+      "badgeWarm": false,
+      "links": [],
+      "id": "playnite-save-sync",
+      "name": "Game Save Sync",
+      "lang": "C#",
+      "size": "",
+      "art": "savesync",
+      "cats": [
+        "desktop"
+      ],
+      "badge": "",
+      "desc": "A Playnite add-on that backs up each game’s save folder to my Google Drive and brings it back on another PC.",
+      "highlights": [
+        "Pick a save folder per game, then upload it to or download it from Google Drive",
+        "Google sign-in with OAuth and per-game settings",
+        "WPF settings screens with MVVM, built on the Playnite SDK"
+      ],
+      "tags": [
+        "C#",
+        "WPF",
+        "Playnite SDK",
+        "Google Drive API"
+      ]
+    },
+    {
+      "repo": "",
+      "visibility": "private",
+      "knownPublic": false,
+      "url": "",
+      "badgeWarm": false,
+      "links": [],
+      "id": "multilane-converter",
+      "name": "Multilane File Converter",
+      "lang": "C#",
+      "size": "wide",
+      "art": "convert",
+      "cats": [
+        "desktop"
+      ],
+      "badge": "Internship · Multilane",
+      "desc": "A WPF tool from my Multilane internship that converts the team’s test files between formats instead of by hand.",
+      "highlights": [
+        "Converts between DSIM, XDSIM and CSV files, unzipping packaged files first",
+        "Saved the team about two hours of manual conversion a week",
+        "Built with MVVM: a converter view, view models and commands"
+      ],
+      "tags": [
+        "C#",
+        "WPF",
+        "MVVM"
+      ]
+    },
+    {
+      "repo": "",
+      "visibility": "private",
+      "knownPublic": false,
+      "url": "",
+      "badgeWarm": false,
+      "links": [],
+      "id": "qt-library",
+      "name": "Library Manager",
+      "lang": "C++/Qt",
+      "size": "",
+      "art": "books",
+      "cats": [
+        "desktop"
+      ],
+      "badge": "",
+      "desc": "A desktop library system in C++ with a Qt interface, built for a data structures course.",
+      "highlights": [
+        "Borrow and return books, with fines for late returns",
+        "Search by title, author or ISBN; organise books into sections and shelves",
+        "Saves books, members and transactions to CSV, on a hand-written doubly linked list"
+      ],
+      "tags": [
+        "C++",
+        "Qt",
+        "Data structures",
+        "CSV"
+      ]
     },
     {
       "id": "project-29um",
@@ -508,6 +692,24 @@
       "knownPublic": true,
       "lang": "Python",
       "desc": "YouTube video downloader (deprecated)"
+    },
+    {
+      "id": "hotel-reservation",
+      "name": "Hotel Reservation",
+      "repo": "HyperJAK/Multilane-WPF-C-",
+      "visibility": "auto",
+      "knownPublic": false,
+      "lang": "C#",
+      "desc": "WPF hotel reservation app from my Multilane internship, built with MVVM"
+    },
+    {
+      "id": "university-api",
+      "name": "University System API",
+      "repo": "HyperJAK/UniversitySystemAPI",
+      "visibility": "auto",
+      "knownPublic": false,
+      "lang": "C#",
+      "desc": "ASP.NET Core API for students and locations, with EF Core and the repository pattern"
     }
   ],
   "stack": {

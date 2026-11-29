@@ -10,7 +10,7 @@
   const TOKEN_KEY = "jak-admin-token";
   const REPO_KEY = "jak-admin-repo";
 
-  const ART_KEYS = ["mesh", "phone", "camera", "receipt", "api", "weather", "layers", "network", "lock", "wave", "dashboard"];
+  const ART_KEYS = ["mesh", "phone", "camera", "receipt", "api", "weather", "layers", "network", "lock", "wave", "dashboard", "homelab", "savesync", "convert", "video", "books", "cart"];
   const FITS = [["icon", "Icon (small, centred)"], ["wide", "Wide (medium)"], ["full", "Full width"]];
   const MAX_SVG_KB = 300;
   const ICON_KEYS = ["server", "phone", "cloud", "chart", "chip", "compass", "code", "database", "brain", "tool"];

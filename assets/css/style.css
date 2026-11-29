@@ -898,3 +898,6 @@ kbd {
 }
 .edit-fab:hover { transform: translateY(-2px); box-shadow: 0 16px 50px -10px rgba(168, 85, 247, 0.9); }
 .edit-fab svg { width: 16px; height: 16px; }
+.homelab-art { width: 100%; max-width: 560px; height: auto; filter: drop-shadow(0 0 22px rgba(168, 85, 247, 0.18)); }
+.card.full .homelab-art, .card.xl .homelab-art { max-width: 600px; max-height: 320px; }
+.homelab-art text { font-size: 11px; letter-spacing: 0.08em; }

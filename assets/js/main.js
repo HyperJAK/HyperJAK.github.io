@@ -45,7 +45,7 @@
     Dart: "#00b4ab", Kotlin: "#a97bff", TypeScript: "#3178c6", JavaScript: "#f1e05a", "React Native": "#61dafb",
     "C#": "#3fb950", Java: "#b07219", Python: "#3572a5", PHP: "#7a86b8", CSS: "#c084fc", HTML: "#e34c26",
     "C++": "#f34b7d", C: "#555555", Go: "#00add8", Rust: "#dea584", Swift: "#f05138", Ruby: "#cc342d",
-    Shell: "#89e051", PowerShell: "#5391fe", Vue: "#41b883", Svelte: "#ff3e00", Other: "#4a4a55",
+    Shell: "#89e051", PowerShell: "#5391fe", Vue: "#41b883", Svelte: "#ff3e00", Docker: "#2496ed", "C++/Qt": "#41cd52", Other: "#4a4a55",
   };
   const color = (lang) => LANG_COLORS[lang] || "#8b8b96";
 
@@ -257,6 +257,131 @@
   <rect x="210" y="104" width="8" height="48" rx="2" fill="url(#g-c1)"/>
   <rect x="222" y="128" width="8" height="24" rx="2" fill="url(#g-c4)"/>
   <rect x="234" y="92" width="8" height="60" rx="2" fill="url(#g-c2)"/>
+</svg>`,
+
+    // PC on the LAN and the phone through a Cloudflare tunnel reach the home server,
+    // which fans out to the self-hosted services. Packets travel every wire.
+    homelab: `
+<svg class="art-svg homelab-art" viewBox="0 0 560 260" aria-hidden="true">
+  <path class="d wire" d="M116 67C170 67 190 92 232 98"/>
+  <path class="d wire" d="M92 190C120 190 140 192 156 193"/>
+  <path class="d wire" d="M206 186C220 186 222 160 232 156"/>
+  <path class="d wire" d="M328 70C358 70 358 37 388 37"/>
+  <path class="d wire" d="M328 92C358 92 358 73 388 73"/>
+  <path class="d wire" d="M328 114C358 114 358 109 388 109"/>
+  <path class="d wire" d="M328 136C358 136 358 145 388 145"/>
+  <path class="d wire" d="M328 158C358 158 358 181 388 181"/>
+  <path class="d wire" d="M328 180C358 180 358 217 388 217"/>
+  <path class="d" d="M542 73c12 0 12 36 0 36"/>
+
+  <circle class="packet-l" r="3"><animateMotion dur="2.4s" repeatCount="indefinite" path="M116 67C170 67 190 92 232 98"/></circle>
+  <circle class="packet-o" r="3"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear" path="M116 67C170 67 190 92 232 98"/></circle>
+  <circle class="packet-l" r="3"><animateMotion dur="3s" repeatCount="indefinite" path="M92 190C120 190 140 192 156 193C170 193 190 188 206 186C220 186 222 160 232 156"/></circle>
+  <circle class="packet-o" r="2.6"><animateMotion dur="2.2s" begin="-.4s" repeatCount="indefinite" path="M328 70C358 70 358 37 388 37"/></circle>
+  <circle class="packet-l" r="2.6"><animateMotion dur="2.6s" begin="-1.1s" repeatCount="indefinite" path="M328 114C358 114 358 109 388 109"/></circle>
+  <circle class="packet-o" r="2.6"><animateMotion dur="2s" begin="-.7s" repeatCount="indefinite" path="M328 136C358 136 358 145 388 145"/></circle>
+  <circle class="packet-l" r="2.6"><animateMotion dur="2.8s" begin="-1.6s" repeatCount="indefinite" path="M328 180C358 180 358 217 388 217"/></circle>
+
+  <g>
+    <rect class="bg" x="24" y="36" width="92" height="62" rx="8"/>
+    <rect class="s" x="24" y="36" width="92" height="62" rx="8"/>
+    <rect class="f" x="34" y="48" width="44" height="6" rx="3"/><rect class="f" x="34" y="60" width="64" height="6" rx="3"/><rect class="f" x="34" y="72" width="36" height="6" rx="3"/>
+    <path class="d" d="M70 98v10M54 110h32"/>
+    <text x="70" y="128" text-anchor="middle">MY PC · LAN</text>
+  </g>
+  <g>
+    <rect class="bg" x="46" y="150" width="46" height="82" rx="10"/>
+    <rect class="s" x="46" y="150" width="46" height="82" rx="10"/>
+    <rect class="f" x="61" y="156" width="16" height="4" rx="2"/>
+    <rect x="54" y="168" width="30" height="22" rx="4" fill="url(#g-c2)" opacity=".75"/>
+    <rect class="f" x="54" y="196" width="30" height="5" rx="2.5"/><rect class="f" x="54" y="206" width="20" height="5" rx="2.5"/>
+    <text x="69" y="250" text-anchor="middle">PHONE · ANYWHERE</text>
+  </g>
+  <g>
+    <path class="bg" d="M156 206h50a14 14 0 0 0 1-28 20 20 0 0 0-38-4 16 16 0 0 0-13 32z"/>
+    <path class="s" d="M156 206h50a14 14 0 0 0 1-28 20 20 0 0 0-38-4 16 16 0 0 0-13 32z"/>
+    <path class="d" d="M176 194v-8a5 5 0 0 1 10 0v8M172 194h18v-0.01"/>
+    <text x="183" y="226" text-anchor="middle">CLOUDFLARE</text>
+    <text x="183" y="238" text-anchor="middle">TUNNEL</text>
+  </g>
+  <g>
+    <rect class="bg" x="232" y="46" width="96" height="152" rx="10"/>
+    <rect class="s" x="232" y="46" width="96" height="152" rx="10"/>
+    <rect class="chip" x="242" y="58" width="76" height="36" rx="6"/>
+    <rect class="chip" x="242" y="104" width="76" height="36" rx="6"/>
+    <rect class="chip" x="242" y="150" width="76" height="36" rx="6"/>
+    <circle class="fl blink" cx="254" cy="76" r="3"/><circle class="fo blink b" cx="264" cy="76" r="3"/>
+    <circle class="fl blink c" cx="254" cy="122" r="3"/><circle class="fl blink" cx="264" cy="122" r="3"/>
+    <circle class="fo blink b" cx="254" cy="168" r="3"/><circle class="fl blink c" cx="264" cy="168" r="3"/>
+    <rect class="f" x="278" y="70" width="30" height="4" rx="2"/><rect class="f" x="278" y="79" width="20" height="4" rx="2"/>
+    <rect class="f" x="278" y="116" width="30" height="4" rx="2"/><rect class="f" x="278" y="125" width="24" height="4" rx="2"/>
+    <rect class="f" x="278" y="162" width="30" height="4" rx="2"/><rect class="f" x="278" y="171" width="16" height="4" rx="2"/>
+    <text x="280" y="216" text-anchor="middle">HOME SERVER</text>
+    <text x="280" y="228" text-anchor="middle">DOCKER · LINUX</text>
+  </g>
+  <g>
+    <rect class="chip" x="388" y="24" width="154" height="26" rx="8"/>
+    <text x="400" y="41"><tspan class="t-l">IMMICH</tspan><tspan dx="8">PHOTOS</tspan></text>
+    <rect class="chip" x="388" y="60" width="154" height="26" rx="8"/>
+    <text x="400" y="77"><tspan class="t-o">PTERODACTYL</tspan><tspan dx="8">PANEL</tspan></text>
+    <rect class="chip" x="388" y="96" width="154" height="26" rx="8"/>
+    <text x="400" y="113"><tspan class="t-l">MINECRAFT</tspan><tspan dx="8">:25565</tspan></text>
+    <rect class="chip" x="388" y="132" width="154" height="26" rx="8"/>
+    <text x="400" y="149"><tspan class="t-o">COCKPIT</tspan><tspan dx="8">:9090</tspan></text>
+    <rect class="chip" x="388" y="168" width="154" height="26" rx="8" stroke-dasharray="4 4"/>
+    <text x="400" y="185"><tspan>CS 1.6 · CS:S</tspan><tspan dx="8" class="t-o">TRIED</tspan></text>
+    <rect class="chip" x="388" y="204" width="154" height="26" rx="8"/>
+    <text x="400" y="221"><tspan class="t-l">NOTESNOOK</tspan><tspan dx="8">· N8N</tspan></text>
+  </g>
+</svg>`,
+
+    savesync: `
+<svg class="art-svg icon-art" viewBox="0 0 64 64" aria-hidden="true">
+  <path class="s" d="M22 22h20a6 6 0 0 0 .5-12 9 9 0 0 0-17.2 1.4A5.4 5.4 0 0 0 22 22z"/>
+  <path class="d" d="M29 13v6m-2.4-2.4L29 19l2.4-2.4M36 19v-6m-2.4 2.4L36 13l2.4 2.4"/>
+  <path class="s" d="M12 44c0-8 5-13 12-13h16c7 0 12 5 12 13 0 7-5 10-9 7l-5-4H26l-5 4c-4 3-9 0-9-7z"/>
+  <path class="d" d="M22 38v8M18 42h8"/>
+  <circle class="fl blink" cx="42" cy="39" r="2.2"/><circle class="fo blink b" cx="46.5" cy="43.5" r="2.2"/>
+</svg>`,
+
+    convert: `
+<svg class="art-svg icon-art" viewBox="0 0 64 64" aria-hidden="true">
+  <path class="s" d="M8 13a3 3 0 0 1 3-3h12l5 5v18a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z"/>
+  <path class="d" d="M13 20h10M13 25h8M13 30h10"/>
+  <path class="s" d="M36 31a3 3 0 0 1 3-3h12l5 5v18a3 3 0 0 1-3 3H39a3 3 0 0 1-3-3z"/>
+  <path class="d" d="M41 38h10M41 43h6M41 48h10"/>
+  <path class="s" d="M30 16c8 0 13 3 14 10m-3-2.5 3 3 3-3"/>
+  <path class="s" d="M34 49c-8 0-13-3-14-10m3 2.5-3-3-3 3"/>
+  <circle class="fl blink" cx="44" cy="26" r="1.8"/>
+</svg>`,
+
+    video: `
+<svg class="art-svg icon-art" viewBox="0 0 64 64" aria-hidden="true">
+  <rect class="s" x="6" y="8" width="52" height="38" rx="6"/>
+  <path class="hl-path" d="M17 38 31 20l15 10"/>
+  <path class="d" d="M25 28a8 8 0 0 1 9-1"/>
+  <circle class="fl" cx="17" cy="38" r="2.4"/><circle class="fo" cx="31" cy="20" r="2.4"/><circle class="fl" cx="46" cy="30" r="2.4"/>
+  <path class="d" d="M6 55h52"/>
+  <path class="hl-path" d="M6 55h24"/>
+  <rect class="fo blink" x="29" y="51" width="3" height="8" rx="1.5"/>
+</svg>`,
+
+    books: `
+<svg class="art-svg icon-art" viewBox="0 0 64 64" aria-hidden="true">
+  <path class="d" d="M5 54h54"/>
+  <rect class="s" x="9" y="16" width="10" height="38" rx="2"/>
+  <rect class="s" x="21" y="22" width="10" height="32" rx="2"/>
+  <path class="s" d="M34 53.5 42 21l9 2.2-8 32.3z"/>
+  <path class="d" d="M12 22h4M12 26h4M24 28h4M24 32h4"/>
+  <path class="fo blink" d="M51 10h6v12l-3-2.5-3 2.5z"/>
+</svg>`,
+
+    cart: `
+<svg class="art-svg icon-art" viewBox="0 0 64 64" aria-hidden="true">
+  <path class="s" d="M5 12h8l7 28h30l6-20H16"/>
+  <circle class="s" cx="24" cy="49" r="4"/><circle class="s" cx="46" cy="49" r="4"/>
+  <rect class="f" x="22" y="25" width="9" height="9" rx="2"/><rect class="f" x="34" y="23" width="9" height="11" rx="2"/>
+  <circle class="fl blink" cx="52" cy="12" r="2.4"/>
 </svg>`,
   };
 
