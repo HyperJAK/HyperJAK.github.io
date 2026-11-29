@@ -361,6 +361,39 @@
         "Windows"
       ],
       "links": []
+    },
+    {
+      "id": "project-29um",
+      "name": "ITXI Admin Dashboard",
+      "visibility": "private",
+      "repo": "",
+      "knownPublic": false,
+      "url": "",
+      "lang": "Angular",
+      "size": "xl",
+      "art": "dashboard",
+      "cats": [
+        "web",
+        "mobile"
+      ],
+      "badge": "",
+      "badgeWarm": false,
+      "desc": "An internal HR system to streamline workflows, centralize data, and support decision-making across teams.",
+      "highlights": [
+        "Built a prototype Angular/TypeScript project as part of the selection process for the training program, followed by completing the Gmail certification course",
+        "Studied official documentation for Angular, TypeScript, Material UI, and Playwright",
+        "Designed responsive HR dashboard & login pages (mobile & desktop 720p-4K) using Material Design principles",
+        "Created Jira tickets and wrote documentation outlining design features and structure"
+      ],
+      "tags": [
+        "Angular",
+        "Jira",
+        "MUI",
+        "Playwright",
+        "TypeScript"
+      ],
+      "links": [],
+      "artPrev": "dashboard"
     }
   ],
   "archive": [
@@ -681,5 +714,6 @@
         "newTab": true
       }
     ]
-  }
+  },
+  "illustrations": []
 }
