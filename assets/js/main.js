@@ -1092,7 +1092,11 @@
   )
     .then((events) => {
       latestPush = events.find((e) => e.type === "PushEvent") || null;
-      renderActivity(events.filter((e) => EVENT_TYPES.has(e.type) && actRepoOk(e.repo)));
+      // Labels, assignments and edits on pull requests and issues are noise here:
+      // keep only opened, closed, reopened and merged.
+      const meaningful = (e) =>
+        !["PullRequestEvent", "IssuesEvent"].includes(e.type) || ["opened", "closed", "reopened", "merged"].includes(e.action);
+      renderActivity(events.filter((e) => EVENT_TYPES.has(e.type) && actRepoOk(e.repo) && meaningful(e)));
     })
     .catch(() => renderActivity(null));
 
