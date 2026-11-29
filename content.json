@@ -11,6 +11,41 @@
     "description": "James Abou Khalil (JAK) is a full-stack developer building web apps, mobile apps, local AI tools and software that talks to hardware.",
     "footerNote": "Hand-built with HTML, CSS & vanilla JS"
   },
+  "nav": {
+    "showSearch": true,
+    "items": [
+      {
+        "id": "nav-work",
+        "label": "Work",
+        "target": "work",
+        "url": ""
+      },
+      {
+        "id": "nav-stack",
+        "label": "Stack",
+        "target": "stack",
+        "url": ""
+      },
+      {
+        "id": "nav-experience",
+        "label": "Career",
+        "target": "experience",
+        "url": ""
+      },
+      {
+        "id": "nav-about",
+        "label": "About",
+        "target": "about",
+        "url": ""
+      },
+      {
+        "id": "nav-contact",
+        "label": "Contact",
+        "target": "contact",
+        "url": ""
+      }
+    ]
+  },
   "hero": {
     "status": "Currently building **dropmesh**, private file sharing",
     "statusLive": true,
@@ -778,13 +813,13 @@
         "type": "languages",
         "icon": "chart",
         "wide": true,
-        "title": "Languages across my repos",
+        "title": "Languages I use",
         "desc": "",
         "chips": [],
-        "source": "all",
+        "source": "portfolio",
         "repos": [],
         "forks": false,
-        "max": 7,
+        "max": 10,
         "exclude": [],
         "note": ""
       },
@@ -804,7 +839,8 @@
         ]
       }
     ],
-    "show": true
+    "show": true,
+    "toolboxIgnore": []
   },
   "career": {
     "kicker": "Career",
@@ -904,7 +940,7 @@
       {
         "id": "st-langs",
         "type": "langs",
-        "label": "Languages"
+        "label": "Languages used"
       }
     ]
   },

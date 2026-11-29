@@ -351,7 +351,7 @@
   // What the preview should show: the open section, or the item you just opened.
   let previewTarget = { section: "hero", id: null };
   const SECTION_SEL = {
-    site: "#home", hero: "#home", marquee: ".marquee", work: "#work", illustrations: "#work",
+    site: "#home", nav: ".nav", hero: "#home", marquee: ".marquee", work: "#work", illustrations: "#work",
     stack: "#stack", career: "#experience", about: "#about", activity: ".term", contact: "#contact",
   };
   function targetPreview(sectionId, itemId) {
@@ -766,6 +766,7 @@
 
   const SECTIONS = [
     { id: "site", label: "Site & links" },
+    { id: "nav", label: "Top bar", items: () => ((doc.nav && doc.nav.items) || []).map((x) => [x.id, "Link: " + x.label]) },
     { id: "hero", label: "Hero" },
     { id: "marquee", label: "Scrolling strip" },
     { id: "work", label: "Things I've built", items: () => [...doc.projects.map((p) => [p.id, p.name]), ...doc.archive.map((a) => [a.id, a.name + " (archive)"])] },
@@ -785,6 +786,8 @@
     d.hero.buttons = d.hero.buttons || [];
     d.contact.buttons = d.contact.buttons || [];
     d.illustrations = d.illustrations || [];
+    if (!d.nav || !Array.isArray(d.nav.items))
+      d.nav = { showSearch: true, items: [["work", "Work"], ["stack", "Stack"], ["experience", "Career"], ["about", "About"], ["contact", "Contact"]].map(([t, l]) => ({ id: "nav-" + t, label: l, target: t, url: "" })) };
     return d;
   }
 
@@ -832,7 +835,7 @@
     const ed = $("#editor");
     const y = ed.scrollTop;
     ed.innerHTML = "";
-    const R = { site: sSite, hero: sHero, marquee: sMarquee, work: sWork, illustrations: sIllustrations, stack: sStack, career: sCareer, about: sAbout, activity: sActivity, contact: sContact }[section];
+    const R = { site: sSite, nav: sNav, hero: sHero, marquee: sMarquee, work: sWork, illustrations: sIllustrations, stack: sStack, career: sCareer, about: sAbout, activity: sActivity, contact: sContact }[section];
     ed.append(...[R()].flat(Infinity).filter(Boolean));
     ed.scrollTop = y;
   }
@@ -902,6 +905,49 @@
       addLabel: "Add a button",
       empty: "No buttons. Add one.",
     });
+  }
+
+  // Where a top-bar link can go: a section of the page, or any link.
+  const NAV_TARGETS = [
+    ["work", "Things I've built"], ["stack", "Toolbox"], ["experience", "Career"], ["about", "About"],
+    ["contact", "Contact"], ["home", "Top of the page"], ["custom", "A custom link"],
+  ];
+  const SECTION_FOR_TARGET = { work: "work", stack: "stack", experience: "career", about: "about", contact: "contact" };
+  function sNav() {
+    const n = doc.nav;
+    const hiddenNote = (it) => {
+      const sec = SECTION_FOR_TARGET[it.target];
+      const obj = sec && doc[sec];
+      return obj && obj.show === false ? "That section is hidden, so this link won't show until you turn the section back on." : "";
+    };
+    return [
+      ...head("Top bar", "The floating bar at the top of the page. Drag links to reorder them. Links to hidden sections are left out automatically."),
+      group(
+        "Bar",
+        row(text(doc.site, "shortName", "Name next to your photo"), h("div", { class: "field end" }, check(n, "showSearch", "Show the search button (Ctrl K)", { def: true })))
+      ),
+      h("h3", {}, "Links"),
+      itemList({
+        arr: n.items,
+        group: "nav",
+        title: (it) => it.label,
+        meta: (it) => (it.target === "custom" ? it.url || "no link yet" : (NAV_TARGETS.find(([k]) => k === it.target) || [, ""])[1]),
+        body: (it, refresh) => [
+          row(
+            text(it, "label", "Text", { onInput: refresh }),
+            select(it, "target", "Goes to", NAV_TARGETS, { rerender: true, onChange: refresh })
+          ),
+          it.target === "custom"
+            ? text(it, "url", "Link", { code: true, onInput: refresh, placeholder: "https://…, mailto:{email}, {github}", hint: "Opens in a new tab when it's a web address." })
+            : null,
+          hiddenNote(it) ? h("small", { class: "muted" }, hiddenNote(it)) : null,
+        ],
+        make: () => ({ id: uid("nav"), label: "New link", target: "custom", url: "" }),
+        addLabel: "Add a link",
+        empty: "No links. The bar shows only your photo and name.",
+      }),
+      h("p", { class: "muted small" }, "On phones the bar has room for about five short links; keep labels to one word."),
+    ];
   }
 
   function sHero() {
@@ -1004,13 +1050,93 @@
     return el;
   }
 
+  /* ----------------------------------------- toolbox check for languages */
+
+  // When a project's language (or a part of it, like Qt in C++/Qt) isn't listed in any
+  // Toolbox card, offer to add it, with an editable name and a suggested card.
+  const chipCards = () => (doc.stack.cards || []).filter((c) => c.type !== "languages");
+  const norm = (s) => (window.LANGS ? LANGS.canonical(s) : String(s || "").trim());
+  const partsOf = (s) => (window.LANGS ? LANGS.parts(s) : [String(s || "").trim()].filter(Boolean));
+  function inToolbox(name) {
+    const want = name.toLowerCase();
+    return chipCards().some((c) => (c.chips || []).some((ch) => partsOf(ch).some((x) => x.toLowerCase() === want)));
+  }
+  function suggestCard(name) {
+    const find = (re) => chipCards().find((c) => re.test(`${c.id} ${c.title}`));
+    let pick = null;
+    if (/react native|flutter|kotlin|swift|dart|jetpack|expo|android|ios|wpf|winforms|winui|qt|c\+\+/i.test(name)) pick = find(/mobile|desktop/i);
+    else if (/docker|kubernetes|azure|aws|linux|shell|powershell|actions|devops|terraform|nginx|cloud/i.test(name)) pick = find(/infra|cloud|devops|delivery/i);
+    else if (/llm|ai|arduino|sensor|printer|scanner|camera/i.test(name)) pick = find(/hardware|ai/i);
+    return pick || find(/web|backend/i) || chipCards()[0];
+  }
+  function toolboxPrompt(p) {
+    if (!p.lang || !chipCards().length) return null;
+    const ignore = new Set((doc.stack.toolboxIgnore || []).map((x) => x.toLowerCase()));
+    const missing = partsOf(p.lang).filter((x) => !inToolbox(x) && !ignore.has(x.toLowerCase()));
+    if (!missing.length) return null;
+    const input = h("input", { type: "text" });
+    input.value = missing.join(", ");
+    const sel = h("select", {});
+    chipCards().forEach((c) => sel.append(h("option", { value: c.id }, c.title)));
+    sel.value = suggestCard(missing[0]).id;
+    return h(
+      "div",
+      { class: "notice" },
+      h("p", {}, h("b", {}, missing.join(", ")), ` ${missing.length > 1 ? "aren't" : "isn't"} in your Toolbox yet. Add ${missing.length > 1 ? "them" : "it"}?`),
+      h(
+        "div",
+        { class: "notice-row" },
+        wrap("Name", input, "Edit it before adding. Separate several with commas."),
+        wrap("Toolbox card", sel),
+        h("div", { class: "field end" },
+          h("button", {
+            type: "button",
+            class: "btn small primary",
+            onclick: () => {
+              const card = doc.stack.cards.find((c) => c.id === sel.value);
+              const items = input.value.split(",").map((s) => norm(s)).filter(Boolean);
+              if (!card || !items.length) return;
+              card.chips = card.chips || [];
+              items.forEach((it) => card.chips.some((ch) => ch.toLowerCase() === it.toLowerCase()) || card.chips.push(it));
+              changed();
+              render();
+              toast(`Added ${items.join(", ")} to ${card.title}.`);
+            },
+          }, "Add to Toolbox")
+        )
+      ),
+      h("button", {
+        type: "button",
+        class: "linkish small",
+        onclick: () => {
+          doc.stack.toolboxIgnore = [...(doc.stack.toolboxIgnore || []), ...missing];
+          changed();
+          render();
+        },
+      }, "Don't ask about " + (missing.length > 1 ? "these" : "this one"))
+    );
+  }
+
   function projectBody(p, refresh, featured) {
     projectDefaults(p);
     // Not saved (non-enumerable): the drawing the dropdown showed before the last change.
     if (p._lastArt === undefined) Object.defineProperty(p, "_lastArt", { value: p.art, writable: true, enumerable: false, configurable: true });
     const filters = doc.work.filters || [];
     return [
-      row(text(p, "name", "Title", { onInput: refresh }), text(p, "lang", "Language", { placeholder: "Filled from GitHub if empty" })),
+      row(
+        text(p, "name", "Title", { onInput: refresh }),
+        text(p, "lang", "Language", {
+          placeholder: "Filled from GitHub if empty",
+          hint: "Spelling is tidied for you (react-native → React Native). Use / for a mix, e.g. C++/Qt.",
+          onChange: (v) => {
+            const tidy = window.LANGS ? LANGS.canonical(v) : v.trim();
+            p.lang = tidy;
+            changed();
+            render();
+          },
+        })
+      ),
+      toolboxPrompt(p),
       row(
         repoField(p, refresh),
         select(p, "visibility", "Visibility", [["auto", "Public when the repo is public"], ["private", "Always private"]], { rerender: true })
@@ -1189,7 +1315,7 @@
     return group(
       "Language bar settings",
       row(
-        select(c, "source", "Count languages from", [["all", "My repos + collaborations"], ["own", "Only my repos"], ["collab", "Only collaborations"], ["picked", "Only the repos I pick"]], { rerender: true, onChange: refresh }),
+        select(c, "source", "Count languages from", [["portfolio", "GitHub repos + every project on this page"], ["all", "My repos + collaborations"], ["own", "Only my repos"], ["collab", "Only collaborations"], ["picked", "Only the repos I pick"]], { rerender: true, onChange: refresh }),
         num(c, "max", "Max languages shown", { min: 2, max: 12, def: 7, hint: "The rest are grouped as Other." })
       ),
       c.source === "picked" ? chips(c, "repos", "Repos", { list: "repo-list", placeholder: "owner/name or just name, Enter to add", hint: "Only public repos can be counted." }) : null,

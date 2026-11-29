@@ -126,7 +126,9 @@ main, .footer { position: relative; z-index: 1; }
 .nav-logo span { font-family: var(--mono); font-size: 13px; color: var(--muted); white-space: nowrap; transition: color 0.3s; }
 .nav-logo:hover span { color: var(--text); }
 
-.nav-links { position: relative; display: flex; }
+.nav-links { position: relative; display: flex; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.nav-links::-webkit-scrollbar { display: none; }
+.nav-links a { flex: none; }
 .nav-links a {
   position: relative; z-index: 1;
   padding: 8px 14px; border-radius: 999px;

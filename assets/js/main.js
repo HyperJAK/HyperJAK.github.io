@@ -455,8 +455,6 @@
   $(".about-grid").hidden = C.about.show === false;
   Object.keys(SECTION_OF).forEach((id) => {
     $("#" + id).hidden = !shown(id);
-    const a = $(`.nav-links a[href="#${id}"]`);
-    if (a) a.hidden = !shown(id);
   });
   const order = Object.keys(SECTION_OF).filter(shown);
   const kicker = (id, label) =>
@@ -493,6 +491,29 @@
         return `<a class="btn ${b.style === "ghost" ? "btn-ghost" : "btn-primary"}${big ? " btn-lg" : ""} magnetic" data-id="${esc(b.id || "")}" href="${esc(url)}"${ext ? ' target="_blank" rel="noopener"' : ""}>${after ? "" : icon}${esc(b.label)}${after ? icon : ""}</a>`;
       })
       .join("");
+
+  // Top bar: links come from content.json → nav. Each one opens a section ("work", "stack",
+  // "experience", "about", "contact", "home") or a custom link. A link to a hidden section is
+  // left out, so the bar never points at something that isn't on the page.
+  const NAV_SECTIONS = { home: "Top", work: "Work", stack: "Stack", experience: "Career", about: "About", contact: "Contact" };
+  const NAV =
+    C.nav && Array.isArray(C.nav.items)
+      ? C.nav
+      : { showSearch: true, items: ["work", "stack", "experience", "about", "contact"].map((t) => ({ label: NAV_SECTIONS[t], target: t })) };
+  const isSectionTarget = (t) => Object.prototype.hasOwnProperty.call(NAV_SECTIONS, t);
+  const navItems = (NAV.items || []).filter((it) => it.label && (isSectionTarget(it.target) ? it.target === "home" || shown(it.target) : it.url));
+  $(".nav-links").innerHTML =
+    '<span class="nav-pill" aria-hidden="true"></span>' +
+    navItems
+      .map((it) => {
+        if (isSectionTarget(it.target)) return `<a href="#${it.target}" data-id="${esc(it.id || "")}">${esc(it.label)}</a>`;
+        const url = safeUrl(fillLink(it.url));
+        const ext = /^https?:/i.test(url);
+        return `<a href="${esc(url)}" data-id="${esc(it.id || "")}"${ext ? ' target="_blank" rel="noopener"' : ""}>${esc(it.label)}</a>`;
+      })
+      .join("");
+  $(".nav-links").hidden = !navItems.length;
+  $(".nav-k").hidden = NAV.showSearch === false;
 
   // Hero.
   const H = C.hero;
@@ -1107,7 +1128,35 @@
       .map(([l, n]) => `<li><i class="dot" style="--c:${color(l)}"></i>${esc(l)} <b>${Math.round((n / total) * 100)}%</b></li>`)
       .join("");
   }
-  langCards().forEach((card) => renderLangs(card, FALLBACK_LANGS));
+
+  // "Languages I use": one vote per project. Every GitHub repo counts once, every card and
+  // archive row on this page counts once, and a repo that is both is counted once. A
+  // language set on the card wins over GitHub's guess (e.g. a Laravel repo GitHub calls
+  // CSS counts as PHP). Frameworks count as their language (Angular → TypeScript); tools
+  // like Docker don't count.
+  const LANG = window.LANGS || { languageOf: (s) => s || null };
+  function projectLanguages(repoList) {
+    const votes = new Map();
+    (repoList || []).forEach((r) => {
+      const l = LANG.languageOf(r.l);
+      if (l) votes.set(r.fn.toLowerCase(), l);
+    });
+    [...C.projects, ...(C.archive || [])].forEach((p) => {
+      const fn = fullName(p.repo).toLowerCase();
+      const l = LANG.languageOf(p.lang) || (fn && votes.get(fn)) || null;
+      if (l) votes.set(fn || "site:" + p.id, l);
+      else if (fn) votes.delete(fn); // the card says it isn't a language project (e.g. Docker)
+    });
+    return votes;
+  }
+  const countVotes = (votes) => {
+    const o = {};
+    votes.forEach((l) => (o[l] = (o[l] || 0) + 1));
+    return o;
+  };
+  const siteOnly = countVotes(projectLanguages([]));
+  langCards().forEach((card) => renderLangs(card, card.cfg.source === "portfolio" && Object.keys(siteOnly).length ? siteOnly : FALLBACK_LANGS));
+  setStat("langs", Object.keys(siteOnly).length || 7);
 
   /* ------------------------------------------------------- GitHub (live) */
 
@@ -1163,10 +1212,20 @@
         list.forEach((r) => r.l && (langs[r.l] = (langs[r.l] || 0) + 1));
         return langs;
       };
-      setStat("langs", Object.keys(count([...own, ...collab])).length);
+      // About → "Languages": same count as the "Languages I use" bar.
+      setStat("langs", Object.keys(countVotes(projectLanguages([...own, ...collab]))).length);
       // Each language card picks its own repos: all, only mine, only collaborations, or a hand-picked list.
       langCards().forEach((card) => {
         const { cfg, el } = card;
+        if (cfg.source === "portfolio") {
+          const votes = projectLanguages(cfg.forks ? [...own, ...collab, ...repos.filter((r) => r.f && mine(r))] : [...own, ...collab]);
+          const langs = countVotes(votes);
+          if (Object.keys(langs).length) renderLangs(card, langs);
+          const note = $(".src-note", el);
+          if (note && !cfg.note)
+            note.textContent = `Primary language of ${votes.size} projects: my GitHub repos plus the work on this page`;
+          return;
+        }
         const picked = new Set((cfg.repos || []).map((r) => fullName(r).toLowerCase()));
         const pickedNames = new Set((cfg.repos || []).map((r) => fullName(r).split("/").pop().toLowerCase()));
         const list =
@@ -1330,16 +1389,16 @@
   };
 
   const buildCommands = () => [
+    // "Go to" mirrors the top bar's section links (with their labels), then "Back to top".
     ...[
-      ["Selected work", "#work"],
-      ["Toolbox", "#stack"],
-      ["Career", "#experience"],
-      ["About", "#about"],
-      ["Contact", "#contact"],
+      ...navItems.filter((it) => isSectionTarget(it.target) && it.target !== "home").map((it) => [it.label, "#" + it.target]),
       ["Back to top", "#home"],
     ]
       .filter(([, h]) => shown(h.slice(1)) && !$(h)?.hidden)
       .map(([title, h]) => ({ group: "Go to", title, icon: I.hash, run: () => go(h) })),
+    ...navItems
+      .filter((it) => !isSectionTarget(it.target))
+      .map((it) => ({ group: "Links", title: it.label, icon: I.upRight, run: () => openUrl(safeUrl(fillLink(it.url))) })),
     ...C.projects
       .map((p) => [p, stateOf(p)])
       .filter(([, st]) => st.href)

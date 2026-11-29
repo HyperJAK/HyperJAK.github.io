@@ -252,3 +252,14 @@ textarea.code { font-family: var(--mono); font-size: 12.5px; }
 .split:hover::after, .split:focus-visible::after, .layout.resizing .split::after { background: var(--purple); height: 88px; margin-top: -44px; }
 .layout.resizing { cursor: col-resize; user-select: none; }
 .layout.resizing iframe { pointer-events: none; }
+
+/* ---------- "Not in your Toolbox" prompt ---------- */
+
+.notice {
+  display: grid; gap: 10px; padding: 14px 16px; border-radius: 12px;
+  background: rgba(157, 107, 255, 0.08); border: 1px solid rgba(157, 107, 255, 0.35);
+}
+.notice p { font-size: 14px; }
+.notice-row { display: grid; grid-template-columns: 1.2fr 1fr auto; gap: 12px; align-items: start; }
+.notice .linkish { justify-self: start; font-size: 13px; }
+@media (max-width: 720px) { .notice-row { grid-template-columns: 1fr; } }
