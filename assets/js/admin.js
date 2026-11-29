@@ -14,7 +14,7 @@
   const FITS = [["icon", "Icon (small, centred)"], ["wide", "Wide (medium)"], ["full", "Full width"]];
   const MAX_SVG_KB = 300;
   const ICON_KEYS = ["server", "phone", "cloud", "chart", "chip", "compass", "code", "database", "brain", "tool"];
-  const SIZES = [["", "Small (1×1)"], ["wide", "Wide (2×1)"], ["tall", "Tall (1×2)"], ["xl", "Large (2×2)"]];
+  const SIZES = [["", "Small (1×1)"], ["wide", "Wide (2×1)"], ["tall", "Tall (1×2)"], ["xl", "Large (2×2)"], ["full", "Full row (4×1)"]];
   const EVENT_TYPES = { push: "Pushes", create: "New repos & branches", release: "Releases", pr: "Pull requests", issue: "Issues", star: "Stars I give", fork: "Forks", public: "Repos made public" };
   const BTN_ICONS = [["none", "No icon"], ["arrow", "Arrow →"], ["link", "External ↗"], ["linkedin", "LinkedIn"], ["github", "GitHub"], ["email", "Email"], ["phone", "Phone"], ["calendar", "Calendar"], ["download", "Download"], ["file", "Document / CV"]];
   const STAT_TYPES = [["years", "Years since “Coding since”"], ["repos", "Original repos (live)"], ["stars", "Stars earned (live)"], ["langs", "Languages used (live)"]];

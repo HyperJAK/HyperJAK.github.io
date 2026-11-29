@@ -397,6 +397,16 @@ kbd {
 .card.xl { grid-column: span 2; grid-row: span 2; padding: 32px; }
 .card.tall { grid-row: span 2; }
 .card.wide { grid-column: span 2; }
+/* Full row: spans every column, text on the left and the drawing on the right. */
+.card.full {
+  grid-column: 1 / -1;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); column-gap: 40px; align-items: center;
+}
+.card.full .card-top { grid-column: 1 / -1; align-self: start; }
+.card.full .card-art { grid-column: 2; grid-row: 2; margin: 0; min-height: 240px; }
+.card.full .card-body { grid-column: 1; grid-row: 2; }
+.card.full .art-svg, .card.full .art-img { max-width: 520px; max-height: 300px; }
+.card.full .dash-art { width: min(460px, 92%); }
 
 .card-link { position: absolute; inset: 0; z-index: 2; border-radius: inherit; }
 .card-link:focus-visible { outline-offset: -2px; }
@@ -789,7 +799,8 @@ kbd {
   .hero-cta .btn { flex: 1 1 auto; }
 
   .bento { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; }
-  .card, .card.xl, .card.tall, .card.wide { grid-column: auto; grid-row: auto; padding: 22px; }
+  .card, .card.xl, .card.tall, .card.wide, .card.full { grid-column: auto; grid-row: auto; padding: 22px; }
+  .card.full { display: flex; }
   .card.xl .card-art { min-height: 200px; }
   .card-art { min-height: 150px; }
 
