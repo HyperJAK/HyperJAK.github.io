@@ -653,24 +653,6 @@
       ],
       "links": [],
       "artPrev": "dashboard"
-    },
-    {
-      "id": "project-xdx4",
-      "name": "New project",
-      "visibility": "auto",
-      "repo": "",
-      "knownPublic": false,
-      "url": "",
-      "lang": "",
-      "size": "",
-      "art": "layers",
-      "cats": [],
-      "badge": "",
-      "badgeWarm": false,
-      "desc": "",
-      "highlights": [],
-      "tags": [],
-      "links": []
     }
   ],
   "archive": [
