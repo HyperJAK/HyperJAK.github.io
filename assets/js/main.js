@@ -1177,6 +1177,7 @@
     ...(S.email ? [{ group: "Links", title: "Email", hint: S.email, icon: I.copy, run: () => { closePalette(); location.href = "mailto:" + S.email; } }] : []),
     { group: "Links", title: "Source code of this site", icon: I.code, run: () => openUrl(`${GH}/${S.repo}`) },
     { group: "Actions", title: "Copy link to this site", icon: I.copy, run: copyLink },
+    { group: "Actions", title: "Edit this site", hint: "admin", icon: I.code, run: () => (closePalette(), (location.href = "admin.html")) },
   ];
 
   let COMMANDS = buildCommands();
@@ -1277,6 +1278,23 @@
       closePalette();
     }
   });
+
+  /* ---------------------------------------------------------- edit button */
+
+  // Only on a device where the owner has signed in to the editor (it keeps the token there),
+  // and never inside the editor's own preview.
+  let signedIn = false;
+  try {
+    signedIn = !!(localStorage.getItem("jak-admin-token") || sessionStorage.getItem("jak-admin-token"));
+  } catch {}
+  if (signedIn && window.top === window.self) {
+    const edit = document.createElement("a");
+    edit.className = "edit-fab";
+    edit.href = "admin.html";
+    edit.innerHTML = `${I.code}<span>Edit site</span>`;
+    edit.title = "Open the editor (only you see this button)";
+    document.body.appendChild(edit);
+  }
 
   /* ------------------------------------------------------------- console */
 
