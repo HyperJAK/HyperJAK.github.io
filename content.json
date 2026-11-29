@@ -414,33 +414,32 @@
       "links": []
     },
     {
-      "repo": "",
-      "visibility": "private",
-      "knownPublic": false,
+      "repo": "HyperJAK/E-commerce-Website",
+      "visibility": "auto",
+      "knownPublic": true,
       "url": "",
       "badgeWarm": false,
       "links": [],
-      "id": "eshop-azure",
-      "name": "eShop on Azure",
-      "lang": "C#",
+      "id": "e-commerce",
+      "name": "E-commerce Website",
+      "lang": "PHP",
       "size": "wide",
       "art": "cart",
       "cats": [
         "web",
-        "backend",
-        "infra"
+        "backend"
       ],
       "badge": "Team lead · University",
-      "desc": "A full online shop built by a team of four for a university cloud computing course, on Microsoft’s .NET eShopOnWeb and hosted on Azure.",
+      "desc": "A full online shop built by a team of four for a university web development course, with a Laravel back end, MySQL and several outside APIs.",
       "highlights": [
-        "Managed the team: split the work, wrote the tickets and tracked them to done",
+        "Managed the team: split the work, wrote the tickets and ran the sprints in Azure DevOps",
         "Wrote the largest share of the code and made the most commits",
-        "Code in Azure DevOps, site deployed to Azure"
+        "Laravel back end with migrations and seeders on MySQL"
       ],
       "tags": [
-        ".NET",
-        "ASP.NET Core",
-        "Azure",
+        "PHP",
+        "Laravel",
+        "MySQL",
         "Azure DevOps"
       ]
     },
@@ -675,13 +674,13 @@
   ],
   "archive": [
     {
-      "id": "e-commerce",
-      "name": "E-commerce Website",
-      "repo": "HyperJAK/E-commerce-Website",
-      "visibility": "auto",
-      "knownPublic": true,
-      "lang": "PHP",
-      "desc": "Online shop with a Laravel back end and MySQL"
+      "id": "eshop-azure",
+      "name": "eShop on Azure",
+      "repo": "",
+      "visibility": "private",
+      "knownPublic": false,
+      "lang": "C#",
+      "desc": "Microsoft’s .NET eShopOnWeb deployed to Azure for a cloud computing course"
     },
     {
       "id": "w4kitchen",
