@@ -13,6 +13,9 @@
   const ART_KEYS = ["mesh", "phone", "camera", "receipt", "api", "weather", "layers", "network", "lock", "wave"];
   const ICON_KEYS = ["server", "phone", "cloud", "chart", "chip", "compass", "code", "database", "brain", "tool"];
   const SIZES = [["", "Small (1×1)"], ["wide", "Wide (2×1)"], ["tall", "Tall (1×2)"], ["xl", "Large (2×2)"]];
+  const EVENT_TYPES = { push: "Pushes", create: "New repos & branches", release: "Releases", pr: "Pull requests", issue: "Issues", star: "Stars I give", fork: "Forks", public: "Repos made public" };
+  const BTN_ICONS = [["none", "No icon"], ["arrow", "Arrow →"], ["link", "External ↗"], ["linkedin", "LinkedIn"], ["github", "GitHub"], ["email", "Email"], ["phone", "Phone"], ["calendar", "Calendar"], ["download", "Download"], ["file", "Document / CV"]];
+  const STAT_TYPES = [["years", "Years since “Coding since”"], ["repos", "Original repos (live)"], ["stars", "Stars earned (live)"], ["langs", "Languages used (live)"]];
 
   let token = null;
   let repo = null; // "owner/name"
@@ -195,7 +198,7 @@
       throw new Error(err.status === 404 ? `${repo} has no content.json on ${branch}.` : err.message);
     }
     sha = f.sha;
-    const remote = JSON.parse(b64dec(f.content));
+    const remote = migrate(JSON.parse(b64dec(f.content)));
     baseStr = JSON.stringify(remote);
     doc = remote;
   }
@@ -236,7 +239,7 @@
   }
 
   $("#restore-btn").addEventListener("click", () => {
-    doc = JSON.parse(localStorage.getItem(DRAFT_KEY));
+    doc = migrate(JSON.parse(localStorage.getItem(DRAFT_KEY)));
     $("#draft-banner").hidden = true;
     render();
     changed();
@@ -385,7 +388,7 @@
 
   function check(obj, key, label, o = {}) {
     const input = h("input", { type: "checkbox" });
-    input.checked = !!obj[key];
+    input.checked = obj[key] == null && o.def != null ? o.def : !!obj[key];
     input.addEventListener("change", () => {
       obj[key] = input.checked;
       changed();
@@ -400,6 +403,7 @@
     sel.value = obj[key] ?? options[0][0];
     sel.addEventListener("change", () => {
       obj[key] = sel.value;
+      o.onChange && o.onChange(sel.value);
       changed();
       if (o.rerender) render();
     });
@@ -427,7 +431,7 @@
     obj[key] = obj[key] || [];
     const arr = obj[key];
     const box = h("div", { class: "chips-edit" });
-    const input = h("input", { type: "text", placeholder: o.placeholder || "Type and press Enter" });
+    const input = h("input", { type: "text", placeholder: o.placeholder || "Type and press Enter", list: o.list || null });
     let dragI = null;
     const draw = () => {
       box.innerHTML = "";
@@ -653,9 +657,20 @@
     { id: "work", label: "Things I've built", items: () => [...doc.projects.map((p) => [p.id, p.name]), ...doc.archive.map((a) => [a.id, a.name + " (archive)"])] },
     { id: "stack", label: "Toolbox", items: () => doc.stack.cards.map((c) => [c.id, c.title]) },
     { id: "career", label: "Career", items: () => doc.career.items.map((x) => [x.id, x.org || x.role]) },
-    { id: "about", label: "About" },
-    { id: "contact", label: "Contact" },
+    { id: "about", label: "About", items: () => (doc.about.stats || []).map((x) => [x.id, "Stat: " + x.label]) },
+    { id: "activity", label: "Recent activity" },
+    { id: "contact", label: "Contact", items: () => (doc.contact.buttons || []).map((b) => [b.id, "Button: " + b.label]) },
   ];
+
+  // Older content shapes, upgraded on load so every field has a home in the editor.
+  function migrate(d) {
+    if (Array.isArray(d.marquee)) d.marquee = { show: true, items: d.marquee };
+    d.activity = d.activity || { show: true, title: "recent activity", rows: 7, repos: [], types: Object.keys(EVENT_TYPES), messages: true };
+    d.about.stats = d.about.stats || [];
+    d.hero.buttons = d.hero.buttons || [];
+    d.contact.buttons = d.contact.buttons || [];
+    return d;
+  }
 
   function renderSide() {
     const side = $("#side");
@@ -692,7 +707,7 @@
     const ed = $("#editor");
     const y = ed.scrollTop;
     ed.innerHTML = "";
-    const R = { site: sSite, hero: sHero, marquee: sMarquee, work: sWork, stack: sStack, career: sCareer, about: sAbout, contact: sContact }[section];
+    const R = { site: sSite, hero: sHero, marquee: sMarquee, work: sWork, stack: sStack, career: sCareer, about: sAbout, activity: sActivity, contact: sContact }[section];
     ed.append(...[R()].flat(Infinity).filter(Boolean));
     ed.scrollTop = y;
   }
@@ -708,22 +723,60 @@
       group(
         "Identity",
         row(text(s, "name", "Full name"), text(s, "shortName", "Short name (top bar)")),
-        text(s, "title", "Browser tab title")
+        text(s, "title", "Browser tab title"),
+        text(s, "description", "Search description", { multiline: true, rows: 2, max: 160, hint: "What Google and link previews show under your name." }),
+        text(s, "footerNote", "Footer line")
       ),
       group(
         "Links",
         row(text(s, "github", "GitHub username", { code: true }), text(s, "repo", "This site's repo", { code: true, hint: "Used for the “Source code” link." })),
         text(s, "linkedin", "LinkedIn URL", { code: true }),
-        text(s, "email", "Email", { type: "email", code: true })
+        text(s, "email", "Email", { type: "email", code: true }),
+        h("small", { class: "muted", html: "Buttons can use <code>{linkedin}</code>, <code>{github}</code> and <code>mailto:{email}</code> as their link, so changing a link here updates every button." })
       ),
       group(
         "Stats",
         text(s, "codingSince", "Coding since", {
           type: "date",
-          hint: "“Years building” counts whole years from this date and goes up by itself every year. Repos, stars and languages always come live from GitHub.",
+          hint: "The “years” stat counts whole years from this date and goes up by itself every year. Pick which stats show in About.",
         })
       ),
     ];
+  }
+
+  // A section's on/off switch. Hidden sections leave the nav, the command menu and the numbering.
+  const showToggle = (obj, what) => check(obj, "show", `Show ${what} on the site`, { invert: false, def: true });
+
+  function num(obj, key, label, o = {}) {
+    const input = h("input", { type: "number", min: o.min ?? 0, max: o.max ?? 99, step: 1 });
+    input.value = obj[key] ?? o.def ?? "";
+    input.addEventListener("input", () => {
+      const v = parseInt(input.value, 10);
+      obj[key] = Number.isFinite(v) ? v : o.def;
+      changed();
+    });
+    return wrap(label, input, o.hint);
+  }
+
+  // Buttons (hero, contact): label, link, style, icon, new tab. Drag to reorder.
+  function buttonsEditor(arr, groupName) {
+    return itemList({
+      arr,
+      group: groupName,
+      title: (b) => b.label,
+      meta: (b) => `${b.style === "ghost" ? "outline" : "filled"} · ${b.url || "no link"}`,
+      body: (b, refresh) => [
+        row(text(b, "label", "Text", { onInput: refresh }), text(b, "url", "Link", { code: true, onInput: refresh, placeholder: "https://…, #work, mailto:{email}, tel:+961…" })),
+        row(
+          select(b, "style", "Style", [["primary", "Filled (white)"], ["ghost", "Outline"]], { onChange: refresh }),
+          select(b, "icon", "Icon", BTN_ICONS)
+        ),
+        check(b, "newTab", "Open in a new tab"),
+      ],
+      make: () => ({ id: uid("button"), label: "New button", url: "", style: "ghost", icon: "link", newTab: true }),
+      addLabel: "Add a button",
+      empty: "No buttons. Add one.",
+    });
   }
 
   function sHero() {
@@ -733,6 +786,7 @@
       group(
         "Status chip",
         text(x, "status", "Text", { hint: MD_HINT }),
+        text(x, "statusLink", "Link", { code: true, placeholder: "#work or https://…" }),
         check(x, "statusLive", "Replace it with my latest GitHub push when there is one")
       ),
       group("Name", text(x, "eyebrow", "Line above the name"), row(text(x, "firstName", "First line"), text(x, "lastName", "Second line (gradient)"))),
@@ -742,13 +796,42 @@
         chips(x, "words", "Rotating words", { hint: "They swap every few seconds. Drag to reorder." }),
         text(x, "ledeAfter", "Ends with", { multiline: true, rows: 2 })
       ),
-      group("Buttons", row(text(x, "primaryCta", "Main button"), text(x, "secondaryCta", "Second button"))),
+      h("h3", {}, "Buttons"),
+      buttonsEditor(x.buttons, "hero-buttons"),
       text(x, "stackLine", "Bottom-right line"),
     ];
   }
 
   function sMarquee() {
-    return [...head("Scrolling strip", "The band of technologies under the hero."), chips(doc, "marquee", "Items", { hint: "Drag to reorder." })];
+    return [
+      ...head("Scrolling strip", "The band of technologies under the hero."),
+      showToggle(doc.marquee, "the strip"),
+      chips(doc.marquee, "items", "Items", { hint: "Drag to reorder." }),
+    ];
+  }
+
+  function sActivity() {
+    const a = doc.activity;
+    a.types = a.types || Object.keys(EVENT_TYPES);
+    a.repos = a.repos || [];
+    return [
+      ...head("Recent activity", "The terminal under About. It reads your public GitHub events from the last 90 days, live on every visit."),
+      showToggle(a, "the activity terminal"),
+      group(
+        "Display",
+        row(text(a, "title", "Title", { placeholder: "recent activity" }), num(a, "rows", "Rows", { min: 1, max: 20, def: 7 })),
+        check(a, "messages", "Show commit messages")
+      ),
+      group(
+        "What to show",
+        multi(a, "types", "Event types", Object.entries(EVENT_TYPES)),
+        chips(a, "repos", "Only these repos", {
+          placeholder: "owner/name or just name, Enter to add",
+          hint: "Leave empty for all repos. Collaborations count too, e.g. <code>bakamitai-app</code>.",
+        })
+      ),
+      h("p", { class: "muted small" }, "The hero's “Latest push” chip always uses your latest push from any repo."),
+    ];
   }
 
   const projectDefaults = (p) => {
@@ -863,7 +946,13 @@
       }, arr === doc.projects ? "→ archive" : "→ featured");
     return [
       ...head("Things I've built", "Drag projects to reorder them, or between the featured grid and the archive list. A project without a public repo shows as Private."),
-      group("Section", row(text(w, "kicker", "Label"), text(w, "title", "Heading", { hint: "Wrap a word in *stars* for the accent." })), text(w, "archiveTitle", "Archive heading")),
+      group(
+        "Section",
+        showToggle(w, "this section"),
+        row(text(w, "kicker", "Label"), text(w, "title", "Heading", { hint: "Wrap a word in *stars* for the accent." })),
+        check(w, "showArchive", "Show the archive list", { def: true }),
+        row(text(w, "archiveTitle", "Archive heading"), text(w, "archiveLink", "“All repositories” link text", { hint: "Leave empty to hide the link." }))
+      ),
       group(
         "Filters",
         filtersEditor(w),
@@ -935,20 +1024,23 @@
   function sStack() {
     const k = doc.stack;
     return [
-      ...head("Toolbox", "Cards of skills and tools. The languages card is filled live from GitHub; you can move it, rename it or remove it."),
-      group("Section", row(text(k, "kicker", "Label"), text(k, "title", "Heading")), text(k, "sub", "Text beside the heading", { multiline: true, rows: 2, hint: MD_HINT })),
+      ...head("Toolbox", "Cards of skills and tools. A “Live language bar” card is counted from GitHub on every visit; each one can look at a different set of repos."),
+      group("Section", showToggle(k, "this section"), row(text(k, "kicker", "Label"), text(k, "title", "Heading")), text(k, "sub", "Text beside the heading", { multiline: true, rows: 2, hint: MD_HINT })),
       itemList({
         arr: k.cards,
         group: "stack",
         title: (c) => c.title,
-        meta: (c) => (c.type === "languages" ? "live languages" : `${(c.chips || []).length} items`),
+        meta: (c) => (c.type === "languages" ? `live languages · ${{ all: "all repos", own: "my repos", collab: "collaborations", picked: (c.repos || []).length + " picked repos" }[c.source || "all"]}` : `${(c.chips || []).length} items`),
         body: (c, refresh) => [
           row(text(c, "title", "Title", { onInput: refresh }), select(c, "icon", "Icon", ICON_KEYS.map((x) => [x, x]))),
           row(
             select(c, "type", "Kind", [["chips", "List of skills"], ["languages", "Live language bar"]], { rerender: true }),
             h("div", { class: "field end" }, check(c, "wide", "Wide card (2 columns)"))
           ),
-          c.type === "languages" ? null : [text(c, "desc", "Short description"), chips(c, "chips", "Skills", { hint: "Drag to reorder. Paste a comma-separated list to add many." })],
+          text(c, "desc", "Short description"),
+          c.type === "languages"
+            ? langSettings(c, refresh)
+            : chips(c, "chips", "Skills", { hint: "Drag to reorder. Paste a comma-separated list to add many." }),
         ],
         make: () => ({ id: uid("card"), type: "chips", icon: "code", wide: false, title: "New card", desc: "", chips: [] }),
         addLabel: "Add a card",
@@ -956,11 +1048,28 @@
     ];
   }
 
+  function langSettings(c, refresh) {
+    c.source = c.source || "all";
+    c.repos = c.repos || [];
+    c.exclude = c.exclude || [];
+    return group(
+      "Language bar settings",
+      row(
+        select(c, "source", "Count languages from", [["all", "My repos + collaborations"], ["own", "Only my repos"], ["collab", "Only collaborations"], ["picked", "Only the repos I pick"]], { rerender: true, onChange: refresh }),
+        num(c, "max", "Max languages shown", { min: 2, max: 12, def: 7, hint: "The rest are grouped as Other." })
+      ),
+      c.source === "picked" ? chips(c, "repos", "Repos", { list: "repo-list", placeholder: "owner/name or just name, Enter to add", hint: "Only public repos can be counted." }) : null,
+      c.source === "picked" ? null : check(c, "forks", "Also count my forks"),
+      chips(c, "exclude", "Leave out these languages", { placeholder: "e.g. CSS, HTML" }),
+      text(c, "note", "Note under the bar", { placeholder: "Empty = “Live from GitHub · primary language of N repos”" })
+    );
+  }
+
   function sCareer() {
     const c = doc.career;
     return [
       ...head("Career", "Jobs, internships and education, newest first. Drag to reorder."),
-      group("Section", row(text(c, "kicker", "Label"), text(c, "title", "Heading")), text(c, "sub", "Text beside the heading", { hint: MD_HINT })),
+      group("Section", showToggle(c, "this section"), row(text(c, "kicker", "Label"), text(c, "title", "Heading")), text(c, "sub", "Text beside the heading", { hint: MD_HINT })),
       itemList({
         arr: c.items,
         group: "career",
@@ -981,23 +1090,36 @@
   function sAbout() {
     const a = doc.about;
     return [
-      ...head("About", "The photo is your GitHub profile picture, so changing it on GitHub changes it here. The four stats are counted live."),
-      group("Section", row(text(a, "kicker", "Label"), text(a, "title", "Heading"))),
+      ...head("About", "The photo is your GitHub profile picture, so changing it on GitHub changes it here."),
+      group("Section", showToggle(a, "this section"), row(text(a, "kicker", "Label"), text(a, "title", "Heading"))),
       paragraphs(a, "paragraphs", "Paragraphs", { add: "Add a paragraph", rows: 5, hint: MD_HINT }),
       group(
         "Photo",
         text(a, "orbit", "Rotating badge text", { max: 37, hint: "It runs around a circle, so keep it short and end with a separator like “ • ”." }),
         text(a, "portraitTag", "Caption on the photo")
       ),
+      h("h3", {}, "Stats"),
+      h("p", { class: "muted small" }, "Numbers are counted live; you choose which ones show, their order and their labels. Up to 4 fit in a row."),
+      itemList({
+        arr: a.stats,
+        group: "stats",
+        title: (x) => x.label,
+        meta: (x) => (STAT_TYPES.find(([k]) => k === x.type) || [, ""])[1],
+        body: (x, refresh) => [row(select(x, "type", "Number", STAT_TYPES, { onChange: refresh }), text(x, "label", "Label", { onInput: refresh }))],
+        make: () => ({ id: uid("stat"), type: "repos", label: "Original repos" }),
+        addLabel: "Add a stat",
+        empty: "No stats shown.",
+      }),
     ];
   }
 
   function sContact() {
     const c = doc.contact;
     return [
-      ...head("Contact", "The links come from Site & links."),
-      group("Section", text(c, "kicker", "Label"), text(c, "title", "Heading", { multiline: true, rows: 2, hint: "A new line breaks the heading. Wrap words in *stars* for the accent." }), text(c, "lede", "Text", { multiline: true, rows: 3, hint: MD_HINT })),
-      group("Buttons", check(c, "showLinkedin", "LinkedIn"), check(c, "showEmail", "Email"), check(c, "showGithub", "GitHub")),
+      ...head("Contact", "The closing section."),
+      group("Section", showToggle(c, "this section"), text(c, "kicker", "Label"), text(c, "title", "Heading", { multiline: true, rows: 2, hint: "A new line breaks the heading. Wrap words in *stars* for the accent." }), text(c, "lede", "Text", { multiline: true, rows: 3, hint: MD_HINT })),
+      h("h3", {}, "Buttons"),
+      buttonsEditor(c.buttons, "contact-buttons"),
     ];
   }
 

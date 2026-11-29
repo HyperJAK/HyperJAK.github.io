@@ -36,6 +36,16 @@ Fields: `id`, `name`, `repo` (`owner/name`, any owner), `visibility` (`auto` or 
 - `art`: a key of `ART` in `main.js` (`mesh`, `phone`, `camera`, `receipt`, `api`, `weather`, `layers`, `network`, `lock`, `wave`). Adding art means adding it to `ART_KEYS` in admin.js too.
 - `cats`: ids from `work.filters`. Empty filters are hidden.
 
+### Other editable pieces
+
+- Sections `work`, `stack`, `career`, `about`, `contact`, `marquee` and `activity` have `show`. Hidden sections drop out of the nav, the command menu and the kicker numbering. `about.show: false` hides only the bio; the section stays while the activity terminal is on.
+- `hero.buttons` and `contact.buttons`: `{ label, url, style: primary|ghost, icon, newTab }`. Links may use `{linkedin}`, `{github}`, `{email}` (filled from `site`). Icons live in `BTN_ICONS` in main.js and the list in admin.js.
+- Toolbox cards with `type: "languages"` can repeat; each has `source` (all, own, collab, picked), `repos`, `forks`, `max`, `exclude`, `note`. They render by class (`.langcard[data-card]`), never by id.
+- `about.stats`: ordered `{ type: years|repos|stars|langs, label }`.
+- `activity`: `title`, `rows`, `types`, `repos` (filter, owner/name or name), `messages`.
+- `site.description` updates the meta description at runtime; `site.footerNote` is the footer line.
+- New content fields need a `migrate()` default in admin.js if older content.json files won't have them.
+
 ## Live data (fetched on every visit, `gh()` in `main.js`)
 
 Star counts and visibility on cards and archive rows, About stats (original repos and stars = own non-fork repos; languages = own + collaborator non-fork repos; years = whole years since `site.codingSince`), the Toolbox language bar, the terminal activity feed and the hero "Latest push" chip (only when `hero.statusLive`).

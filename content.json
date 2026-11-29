@@ -7,7 +7,9 @@
     "repo": "HyperJAK.github.io",
     "linkedin": "https://www.linkedin.com/in/james-abou-khalil/",
     "email": "james.abou.khalil@gmail.com",
-    "codingSince": "2021-09-01"
+    "codingSince": "2021-09-01",
+    "description": "James Abou Khalil (JAK) is a full-stack developer building web apps, mobile apps, local AI tools and software that talks to hardware.",
+    "footerNote": "Hand-built with HTML, CSS & vanilla JS"
   },
   "hero": {
     "status": "Currently building **dropmesh**, private file sharing",
@@ -23,28 +25,48 @@
       "self-hosted services"
     ],
     "ledeAfter": "end to end: the API, the interface on top of it, and the machines it talks to.",
-    "primaryCta": "See my work",
-    "secondaryCta": "Get in touch",
-    "stackLine": "TypeScript · React · Flutter · C# / .NET · Python"
+    "stackLine": "TypeScript · React · Flutter · C# / .NET · Python",
+    "statusLink": "#work",
+    "buttons": [
+      {
+        "id": "hero-work",
+        "label": "See my work",
+        "url": "#work",
+        "style": "primary",
+        "icon": "arrow",
+        "newTab": false
+      },
+      {
+        "id": "hero-contact",
+        "label": "Get in touch",
+        "url": "#contact",
+        "style": "ghost",
+        "icon": "none",
+        "newTab": false
+      }
+    ]
   },
-  "marquee": [
-    "TypeScript",
-    "React",
-    "Next.js",
-    "Angular",
-    "Flutter",
-    "React Native",
-    "Expo",
-    "C#",
-    ".NET",
-    "Python",
-    "FastAPI",
-    "Node.js",
-    "MySQL",
-    "Docker",
-    "Kotlin",
-    "Java"
-  ],
+  "marquee": {
+    "show": true,
+    "items": [
+      "TypeScript",
+      "React",
+      "Next.js",
+      "Angular",
+      "Flutter",
+      "React Native",
+      "Expo",
+      "C#",
+      ".NET",
+      "Python",
+      "FastAPI",
+      "Node.js",
+      "MySQL",
+      "Docker",
+      "Kotlin",
+      "Java"
+    ]
+  },
   "work": {
     "kicker": "Selected work",
     "title": "Things I've *built*",
@@ -66,7 +88,10 @@
         "id": "desktop",
         "label": "Desktop & tools"
       }
-    ]
+    ],
+    "showArchive": true,
+    "archiveLink": "All repositories ↗",
+    "show": true
   },
   "projects": [
     {
@@ -480,7 +505,13 @@
         "wide": true,
         "title": "Languages across my repos",
         "desc": "",
-        "chips": []
+        "chips": [],
+        "source": "all",
+        "repos": [],
+        "forks": false,
+        "max": 7,
+        "exclude": [],
+        "note": ""
       },
       {
         "id": "hardware",
@@ -497,7 +528,8 @@
           "Local LLMs"
         ]
       }
-    ]
+    ],
+    "show": true
   },
   "career": {
     "kicker": "Career",
@@ -565,7 +597,8 @@
           "Education"
         ]
       }
-    ]
+    ],
+    "show": true
   },
   "about": {
     "kicker": "About",
@@ -575,14 +608,78 @@
       "When a tool I need doesn't exist or isn't good enough, I build my own. That's how **dropmesh** started: an encrypted way to move files between my phone and PCs with no cloud in between. I also work on [BakaMitai](https://github.com/zahichemaly/bakamitai-app) with a friend, and I self-host my own photos, notes and automation on hardware I control."
     ],
     "orbit": "Full-stack developer • Builder • ",
-    "portraitTag": "Online, probably coding"
+    "portraitTag": "Online, probably coding",
+    "show": true,
+    "stats": [
+      {
+        "id": "st-years",
+        "type": "years",
+        "label": "Years building"
+      },
+      {
+        "id": "st-repos",
+        "type": "repos",
+        "label": "Original repos"
+      },
+      {
+        "id": "st-stars",
+        "type": "stars",
+        "label": "Stars earned"
+      },
+      {
+        "id": "st-langs",
+        "type": "langs",
+        "label": "Languages"
+      }
+    ]
+  },
+  "activity": {
+    "show": true,
+    "title": "recent activity",
+    "rows": 7,
+    "repos": [],
+    "types": [
+      "push",
+      "create",
+      "release",
+      "pr",
+      "issue",
+      "star",
+      "fork",
+      "public"
+    ],
+    "messages": true
   },
   "contact": {
     "kicker": "Contact",
     "title": "Have something\nworth *building?*",
     "lede": "Hiring for a remote role, got an idea, or have a question about one of my projects? LinkedIn or email both reach me.",
-    "showLinkedin": true,
-    "showEmail": true,
-    "showGithub": true
+    "show": true,
+    "buttons": [
+      {
+        "id": "btn-linkedin",
+        "label": "Message me on LinkedIn",
+        "url": "{linkedin}",
+        "style": "primary",
+        "icon": "linkedin",
+        "newTab": true
+      },
+      {
+        "id": "btn-email",
+        "label": "Email me",
+        "url": "mailto:{email}",
+        "style": "ghost",
+        "icon": "email",
+        "newTab": false
+      },
+      {
+        "id": "btn-github",
+        "label": "Follow on GitHub",
+        "url": "{github}",
+        "style": "ghost",
+        "icon": "github",
+        "newTab": true
+      }
+    ]
   }
 }
