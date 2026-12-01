@@ -1258,14 +1258,33 @@
     return "just now";
   };
 
+  // The hero's "Latest push" chip. Two sources, newest wins:
+  // - `pushed_at` on the repo list below: updated the moment anything is pushed to a public
+  //   repo you own or collaborate on (any branch, PR merges and editor publishes included);
+  // - PushEvents from the events feed (your pushes anywhere public), which GitHub delivers
+  //   late (documented up to 6h) and sometimes not at all, so it can't be the only source.
+  let repoPush = null;
+  let latestPush = null;
+  function showLatestPush() {
+    const chip = $("#live-status");
+    const push = [repoPush, latestPush].filter((p) => p && p.repo && p.at).sort((a, b) => new Date(b.at) - new Date(a.at))[0];
+    if (!push || !chip || C.hero.statusLive === false) return;
+    const name = push.repo.split("/").pop();
+    chip.href = `https://github.com/${push.repo}`;
+    $(".txt", chip).innerHTML = `Latest push to <b>${esc(name)}</b> · ${esc(longAgo(push.at))}`;
+  }
+
   // One request returns every public repo you own or collaborate on: stars, language,
-  // fork flag. Anything missing from it is private (or gone), so cards switch to "Private".
+  // fork flag, last push. Anything missing from it is private (or gone), so cards switch to "Private".
   gh(`/users/${G}/repos?per_page=100&type=all&sort=pushed`, (list) =>
-    list.map((r) => ({ fn: r.full_name, o: r.owner.login, s: r.stargazers_count, l: r.language, f: r.fork }))
+    list.map((r) => ({ fn: r.full_name, o: r.owner.login, s: r.stargazers_count, l: r.language, f: r.fork, p: r.pushed_at }))
   )
     .then((repos) => {
       LIVE = new Map(repos.map((r) => [r.fn.toLowerCase(), r]));
       syncProjects();
+      const pushed = repos.filter((r) => r.p).sort((a, b) => new Date(b.p) - new Date(a.p))[0];
+      if (pushed) repoPush = { repo: pushed.fn, at: pushed.p };
+      showLatestPush();
       const mine = (r) => r.o.toLowerCase() === G.toLowerCase();
       const own = repos.filter((r) => !r.f && mine(r));
       const collab = repos.filter((r) => !r.f && !mine(r));
@@ -1316,7 +1335,6 @@
     return ACT_REPOS.some((r) => (r.includes("/") ? f === r : f.split("/")[1] === r));
   };
   const ACT_ROWS = Math.max(1, Math.min(20, +ACT.rows || 7));
-  let latestPush = null;
   gh(`/users/${G}/events/public?per_page=100`, (list) =>
     list
       .filter((e) => EVENT_TYPES.has(e.type) || e.type === "PushEvent")
@@ -1339,7 +1357,9 @@
       })
   )
     .then((events) => {
-      latestPush = events.find((e) => e.type === "PushEvent") || null;
+      // The feed isn't strictly in date order, so take the newest push by date.
+      latestPush = events.filter((e) => e.type === "PushEvent").sort((a, b) => new Date(b.at) - new Date(a.at))[0] || null;
+      showLatestPush();
       // Labels, assignments and edits on pull requests and issues are noise here:
       // keep only opened, closed, reopened and merged.
       const meaningful = (e) =>
@@ -1408,14 +1428,6 @@
       .map(([e, line], i) => `<li style="--d:${(0.08 * (i + 1)).toFixed(2)}s"><span class="t">${shortAgo(e.at)}</span><span class="ev">${line}</span></li>`)
       .join("");
     list.innerHTML = head + rows + tail(0.7);
-
-    const push = latestPush;
-    const chip = $("#live-status");
-    if (push && chip && C.hero.statusLive !== false) {
-      const name = push.repo.split("/").pop();
-      chip.href = `https://github.com/${push.repo}`;
-      $(".txt", chip).innerHTML = `Latest push to <b>${esc(name)}</b> · ${esc(longAgo(push.at))}`;
-    }
   }
 
   /* ------------------------------------------------------ command palette */
