@@ -52,6 +52,9 @@
     "eyebrow": "Software Engineer",
     "firstName": "James",
     "lastName": "Abou Khalil",
+    "showPhoto": true,
+    "photo": "assets/img/portrait.webp",
+    "photoAlt": "James Abou Khalil",
     "ledeBefore": "I build",
     "words": [
       "web apps",

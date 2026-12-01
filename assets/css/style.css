@@ -288,6 +288,50 @@ kbd {
 .hero-anim { opacity: 0; transform: translateY(16px); }
 .hero-anim.in { opacity: 1; transform: none; transition: opacity 1s var(--ease), transform 1s var(--ease); transition-delay: var(--d, 0s); }
 
+/* Portrait: a transparent cut-out that fades into the page at the bottom, with a soft
+   purple / blue glow behind the head. Beside the name on wide screens, above the status
+   chip on small ones (the chip overlaps its faded bottom). */
+.hero-photo {
+  --pw: clamp(300px, 31vw, 460px);
+  position: relative; margin: 0; pointer-events: none; isolation: isolate;
+  width: var(--pw); aspect-ratio: 960 / 795;
+}
+.hero-photo::before {
+  content: ""; position: absolute; z-index: -1; left: 22%; right: 22%; top: 2%; height: 64%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 40%, rgba(168, 85, 247, 0.7), transparent 62%),
+    radial-gradient(circle at 68% 58%, rgba(56, 189, 248, 0.45), transparent 62%);
+  filter: blur(46px); opacity: 0.5;
+}
+.hero-photo img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%;
+  -webkit-mask-image: linear-gradient(to bottom, #000 56%, transparent 97%);
+  mask-image: linear-gradient(to bottom, #000 56%, transparent 97%);
+}
+/* A dark copy of the cut-out under the photo, fading out later, so the photo fades into
+   the page colour instead of letting the dot field show through the body. */
+.hero-photo .shade {
+  filter: brightness(0); opacity: 0.94;
+  -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+}
+
+@media (min-width: 961px) {
+  .hero-photo {
+    position: absolute; z-index: -1;
+    /* Past ~1300px there is spare margin outside the container: use some of it so the
+       portrait clears the end of a long surname. */
+    right: calc(-1 * clamp(0px, (100vw - var(--container)) / 2 - 40px, 90px));
+    top: calc(50% - var(--pw) * 0.414 - 12px);
+  }
+}
+
+@media (max-width: 960px) {
+  .hero-photo { --pw: min(80vw, 360px); margin: 0 calc(var(--gutter) / -4) -52px auto; }
+  .hero.has-photo .status-chip { position: relative; z-index: 1; }
+}
+
 /* ---------- Marquee ---------- */
 
 .marquee {
@@ -796,6 +840,7 @@ kbd {
   .nav-links a { padding: 8px 11px; font-size: 13.5px; }
 
   .hero { padding: 120px 0 110px; }
+  .hero.has-photo { padding-top: 84px; }
   .hero-title { font-size: clamp(56px, 21vw, 110px); }
   .hero-foot .stack-line { display: none; }
   .hero-cta .btn { flex: 1 1 auto; }

@@ -785,6 +785,7 @@
     d.activity = d.activity || { show: true, title: "recent activity", rows: 7, repos: [], types: Object.keys(EVENT_TYPES), messages: true };
     d.about.stats = d.about.stats || [];
     d.hero.buttons = d.hero.buttons || [];
+    d.hero = Object.assign({ showPhoto: false, photo: "", photoAlt: "" }, d.hero);
     d.contact.buttons = d.contact.buttons || [];
     d.illustrations = d.illustrations || [];
     d.export = Object.assign(
@@ -966,6 +967,12 @@
         check(x, "statusLive", "Replace it with my latest GitHub push when there is one")
       ),
       group("Name", text(x, "eyebrow", "Line above the name"), row(text(x, "firstName", "First line"), text(x, "lastName", "Second line (gradient)"))),
+      group(
+        "Photo",
+        check(x, "showPhoto", "Show my photo next to the name (above it on phones)", { def: true }),
+        text(x, "photo", "Image", { code: true, placeholder: "assets/img/portrait.webp", hint: "A path in this repo or an https:// link. Use a cut-out with a transparent background (PNG or WebP, about 1000px wide): it fades into the page at the bottom." }),
+        text(x, "photoAlt", "Description for screen readers", { placeholder: `${x.firstName || ""} ${x.lastName || ""}`.trim() })
+      ),
       group(
         "Sentence",
         text(x, "ledeBefore", "Starts with"),
