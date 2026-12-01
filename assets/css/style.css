@@ -763,6 +763,9 @@ kbd {
 .footer .mono { font-size: 12.5px; }
 .footer a, .footer button { color: var(--muted); transition: color 0.3s; }
 .footer a:hover, .footer button:hover { color: var(--text); }
+/* Phones have no Ctrl K button in the top bar, so the footer hint becomes a tap target
+   for the command menu (search, sections, CV, and "Edit this site"). */
+.kbd-hint .hint-tap { display: none; }
 
 /* ---------- Command palette ---------- */
 
@@ -871,7 +874,8 @@ kbd {
   .term-body { font-size: 12.5px; padding: 14px 14px 18px; }
   .term-body li { grid-template-columns: 44px minmax(0, 1fr); gap: 10px; }
   .footer-inner { flex-direction: column; text-align: center; }
-  .footer .kbd-hint { display: none; }
+  .kbd-hint .hint-keys { display: none; }
+  .kbd-hint .hint-tap { display: inline; text-decoration: underline; text-decoration-color: rgba(168, 85, 247, 0.5); text-underline-offset: 3px; }
 }
 
 @media (hover: none) {
