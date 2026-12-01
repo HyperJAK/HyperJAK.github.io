@@ -9,7 +9,8 @@
     "email": "james.abou.khalil@gmail.com",
     "codingSince": "2021-09-01",
     "description": "James Abou Khalil (JAK) is a software engineer building web apps, mobile apps, local AI tools and software that talks to hardware.",
-    "footerNote": "Portfolio"
+    "footerNote": "Portfolio",
+    "animateTitles": true
   },
   "nav": {
     "showSearch": true,
