@@ -672,6 +672,9 @@ kbd {
   background: rgba(10, 10, 14, 0.85); border: 1px solid var(--border-2);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
   display: grid; place-items: center;
+  /* Clip the spinning text's square box to the circle: rotated, its corners stick out
+     past the screen edge on phones, and mobile browsers zoom the page out to fit them. */
+  overflow: hidden;
 }
 .orbit svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: spin 22s linear infinite; }
 .orbit text { font-family: var(--mono); font-size: 9.6px; letter-spacing: 0.22em; fill: var(--muted); text-transform: uppercase; }
