@@ -390,6 +390,15 @@ kbd {
   transition-delay: var(--d, 0s);
 }
 
+/* Section titles, word by word (main.js splits .h2 into .w pieces; issue #9). */
+.js .split .w { display: inline-block; opacity: 0; transform: translateY(0.6em); filter: blur(10px); }
+.js .split.in .w {
+  opacity: 1; transform: none; filter: blur(0);
+  transition: opacity 0.55s, transform 0.55s, filter 0.55s;
+  transition-timing-function: cubic-bezier(0.215, 0.61, 0.355, 1);
+  transition-delay: calc(var(--i, 0) * 50ms);
+}
+
 /* ---------- Filters ---------- */
 
 .filters { display: flex; flex-wrap: wrap; gap: 8px; }

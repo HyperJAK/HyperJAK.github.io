@@ -807,6 +807,42 @@
     tick();
   }
 
+  /* ---------------------------------------------------------- title words */
+
+  // Section titles come in word by word (issue #9): each word starts 0.6em low, blurred
+  // and transparent, and settles 50ms after the one before when the title scrolls into
+  // view. An *accent* (<em>) moves as one piece so its gradient stays continuous. The
+  // spaces stay real text nodes, so the title reads normally to screen readers.
+  // `site.animateTitles: false` keeps the plain fade-up instead.
+  if (S.animateTitles !== false && !reduce) {
+    $$(".h2").forEach((h) => {
+      let i = 0;
+      const unit = (el) => (el.classList.add("w"), el.style.setProperty("--i", i++), el);
+      const split = (node) => {
+        for (const n of [...node.childNodes]) {
+          if (n.nodeType === Node.TEXT_NODE) {
+            const frag = document.createDocumentFragment();
+            for (const part of n.textContent.split(/(\s+)/)) {
+              if (!part) continue;
+              if (/^\s+$/.test(part)) frag.append(part);
+              else {
+                const w = unit(document.createElement("span"));
+                w.textContent = part;
+                frag.append(w);
+              }
+            }
+            n.replaceWith(frag);
+          } else if (n.nodeType === Node.ELEMENT_NODE && n.tagName !== "BR") {
+            n.tagName === "EM" ? unit(n) : split(n);
+          }
+        }
+      };
+      split(h);
+      // .split replaces the block fade-up (.reveal) on these titles.
+      if (!h.classList.replace("reveal", "split")) h.classList.add("split");
+    });
+  }
+
   /* --------------------------------------------------------------- reveal */
 
   let statsShown = false;
@@ -830,7 +866,7 @@
     },
     { rootMargin: "0px 0px -8% 0px", threshold: 0 }
   );
-  $$(".reveal, .kicker, .stats, .langbar").forEach((el) => revealIO.observe(el));
+  $$(".reveal, .split, .kicker, .stats, .langbar").forEach((el) => revealIO.observe(el));
 
   // Hero intro.
   requestAnimationFrame(() => {

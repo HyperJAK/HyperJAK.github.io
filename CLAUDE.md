@@ -50,6 +50,7 @@ Fields: `id`, `name`, `repo` (`owner/name`, any owner), `visibility` (`auto` or 
 - `about.stats`: ordered `{ type: years|repos|stars|langs, label }`.
 - `activity`: `title`, `rows`, `types`, `repos` (filter, owner/name or name), `messages`.
 - `site.description` updates the meta description at runtime; `site.footerNote` is the footer line.
+- `site.animateTitles` (default on): section titles (`.h2`) come in word by word. main.js wraps each word in `.w` (`--i` = its index), swaps `.reveal` for `.split`, and the reveal observer adds `.in`; each word goes from opacity 0, 0.6em down, blur 10px to rest in 0.55s, 50ms apart. An `<em>` accent is one piece, because a transform on words inside it would break its text gradient. Skipped with reduced motion; off = the old block fade-up. The hero title keeps its own masked line rise.
 - New content fields need a `migrate()` default in admin.js if older content.json files won't have them.
 
 ### CV download (`assets/js/cv.js`, `content.json` → `export`)

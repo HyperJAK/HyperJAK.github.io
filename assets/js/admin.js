@@ -786,6 +786,7 @@
     d.about.stats = d.about.stats || [];
     d.hero.buttons = d.hero.buttons || [];
     d.hero = Object.assign({ showPhoto: false, photo: "", photoAlt: "" }, d.hero);
+    d.site = Object.assign({ animateTitles: true }, d.site);
     d.contact.buttons = d.contact.buttons || [];
     d.illustrations = d.illustrations || [];
     d.export = Object.assign(
@@ -874,6 +875,11 @@
           type: "date",
           hint: "The “years” stat counts whole years from this date and goes up by itself every year. Pick which stats show in About.",
         })
+      ),
+      group(
+        "Motion",
+        check(s, "animateTitles", "Bring section titles in word by word", { def: true }),
+        h("small", { class: "muted" }, "Each word rises and un-blurs when the title scrolls into view. Off: the whole title fades up instead. Visitors who ask their device for reduced motion never see either.")
       ),
     ];
   }
