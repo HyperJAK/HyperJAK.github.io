@@ -1019,7 +1019,7 @@
           hint: "Leave empty for all repos. Collaborations count too, e.g. <code>bakamitai-app</code>.",
         })
       ),
-      h("p", { class: "muted small" }, "The hero's “Latest push” chip always uses your latest push from any repo."),
+      h("p", { class: "muted small" }, "The hero's “Latest push” chip ignores this filter: it shows the latest push to any public repo you own or collaborate on, and updates within about 2 minutes. Pushes in this feed can show up hours late, because GitHub delivers its activity feed with a delay."),
     ];
   }
 

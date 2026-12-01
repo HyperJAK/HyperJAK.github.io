@@ -71,6 +71,8 @@ Star counts and visibility on cards and archive rows, About stats (original repo
 Responses are cached in `sessionStorage` for 2 minutes. The page uses 2 unauthenticated GitHub API requests (60/hour per visitor IP), plus content.json with a per-minute cache buster.
 Fallbacks: `data-target` values on the stats in `index.html`, `FALLBACK_LANGS` in `main.js`, `knownPublic` on projects, and `hero.status`.
 
+The events feed (`/users/{github}/events/public`) is slow and incomplete: GitHub documents delays of up to 6 hours, and in December 2026 whole days of pushes were missing while PR and issue events from the same minutes arrived. Its PushEvents also no longer carry `size` or `commits` (only `ref`, `head`, `before`, `push_id`, `repository_id`), so feed rows can't show a commit count or message. So the "Latest push" chip (`showLatestPush()`) takes the newest of `pushed_at` from the repo list (current within the 2-minute cache; any push by anyone to a public repo you own or collaborate on) and the newest PushEvent. Either source alone is enough if the other request fails.
+
 ## Gotchas (don't reintroduce)
 
 - `.nav` is `position: fixed; left: 50%`, so it needs `width: max-content`.
