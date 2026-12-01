@@ -1,5 +1,6 @@
 {
   "site": {
+    "animateTitles": true,
     "name": "James Abou Khalil",
     "shortName": "JAK",
     "title": "James Abou Khalil · Software Engineer",
@@ -9,8 +10,7 @@
     "email": "james.abou.khalil@gmail.com",
     "codingSince": "2021-09-01",
     "description": "James Abou Khalil (JAK) is a software engineer building web apps, mobile apps, local AI tools and software that talks to hardware.",
-    "footerNote": "Portfolio",
-    "animateTitles": true
+    "footerNote": "Portfolio"
   },
   "nav": {
     "showSearch": true,
@@ -48,14 +48,14 @@
     ]
   },
   "hero": {
+    "showPhoto": true,
+    "photo": "assets/img/portrait.webp",
+    "photoAlt": "James Abou Khalil",
     "status": "Currently building **dropmesh**, private file sharing",
     "statusLive": true,
     "eyebrow": "Software Engineer",
     "firstName": "James",
     "lastName": "Abou Khalil",
-    "showPhoto": true,
-    "photo": "assets/img/portrait.webp",
-    "photoAlt": "James Abou Khalil",
     "ledeBefore": "I build",
     "words": [
       "web apps",
@@ -1003,7 +1003,7 @@
     "title": "Download my CV",
     "intro": "Made from this page, so it's always up to date.",
     "headline": "",
-    "location": "",
+    "location": "Beirut, Lebanon",
     "phone": "",
     "website": "",
     "summary": "",
@@ -1017,7 +1017,14 @@
       "skills",
       "education"
     ],
-    "projects": []
+    "projects": [
+      "homelab",
+      "dropmesh",
+      "bakamitai",
+      "industrial-vms",
+      "e-commerce",
+      "project-29um"
+    ]
   },
   "illustrations": []
 }
