@@ -535,6 +535,24 @@
   $("#hero-cta").innerHTML = buttonsHTML(H.buttons, false);
   $("#hero-stack").textContent = H.stackLine;
 
+  // Portrait: a transparent cut-out beside the name (on top of it on small screens).
+  const photo = $("#hero-photo");
+  // A site path (assets/img/…) or an http(s) URL; other schemes are ignored.
+  const photoSrc = /^[a-z][a-z0-9+.-]*:/i.test(H.photo || "") && !/^https?:/i.test(H.photo) ? "" : (H.photo || "").trim();
+  const photoOn = H.showPhoto !== false && !!photoSrc;
+  photo.hidden = !photoOn;
+  $("#home").classList.toggle("has-photo", photoOn);
+  if (photoOn) {
+    const img = $(".photo", photo);
+    $(".shade", photo).src = photoSrc;
+    img.alt = H.photoAlt || `${H.firstName} ${H.lastName}`;
+    img.onerror = () => {
+      photo.hidden = true;
+      $("#home").classList.remove("has-photo");
+    };
+    img.src = photoSrc;
+  }
+
   // Marquee (older content stored it as a plain list).
   const MQ = Array.isArray(C.marquee) ? { show: true, items: C.marquee } : C.marquee || { show: false, items: [] };
   $(".marquee-group").innerHTML = (MQ.items || []).map((m) => `<span class="marquee-item">${esc(m)}</span>`).join("");
