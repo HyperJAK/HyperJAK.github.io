@@ -78,6 +78,9 @@ Fallbacks: `data-target` values on the stats in `index.html`, `FALLBACK_LANGS` i
 - The rotating text in the About badge (`.orbit`) must fit a ~314px circle: about 37 characters.
 - A gradient stroke (`.s`) on a single perfectly straight horizontal or vertical path renders nothing. Combine it with other segments or use `.d`.
 - "Abou Khalil" is long: the mobile hero title is capped at 14.5vw so it doesn't overflow at 375px.
+- Nothing may stick out past the screen edge on phones, not even for a moment in an animation: mobile browsers widen the layout viewport to fit it and the page zooms out and back in (issue #4). `body { overflow-x: hidden }` doesn't stop this. The About `.orbit` clips its spinning SVG (`overflow: hidden`) for this reason.
+- `.stats` columns come from `--cols` / `--cols-sm` set by main.js. Don't set `grid-template-columns` inline: it would beat the phone rule.
+- Phones have no Ctrl K button, so the footer `.kbd-hint` shows "Open menu" (`.hint-tap`) at ≤720px. It's the way into the editor on a phone that hasn't signed in yet. The "Edit site" button (`.edit-fab`) only shows once a token is stored on the device.
 
 ## Preview, check, deploy
 
