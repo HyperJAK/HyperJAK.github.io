@@ -712,7 +712,10 @@
     .map((x) => `<div class="stat spot" data-id="${esc(x.id || "")}"><b data-stat="${esc(x.type)}" data-target="${STAT_DEFAULT[x.type] ?? 0}"${x.type === "years" ? ' data-suffix="+"' : ""}>${STAT_DEFAULT[x.type] ?? 0}${x.type === "years" ? "+" : ""}</b><span>${esc(x.label)}</span></div>`)
     .join("");
   $(".stats").hidden = !stats.length;
-  $(".stats").style.gridTemplateColumns = stats.length ? `repeat(${Math.min(stats.length, 4)}, minmax(0, 1fr))` : "";
+  // Columns go through CSS variables, not an inline grid-template-columns, so the
+  // stylesheet's phone rule can still drop to two columns.
+  $(".stats").style.setProperty("--cols", Math.max(1, Math.min(stats.length, 4)));
+  $(".stats").style.setProperty("--cols-sm", Math.max(1, Math.min(stats.length, 2)));
 
   const ACT = C.activity || {};
   $(".term").hidden = ACT.show === false;

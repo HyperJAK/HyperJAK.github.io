@@ -689,7 +689,8 @@ kbd {
 .about-text a.inline { color: var(--text); border-bottom: 1px solid rgba(168, 85, 247, 0.5); transition: border-color 0.3s, color 0.3s; }
 .about-text a.inline:hover { color: var(--indigo); border-color: var(--indigo); }
 
-.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 40px; }
+/* --cols / --cols-sm come from main.js (one column per stat, at most 4, or 2 on phones). */
+.stats { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 12px; margin-top: 40px; }
 .stat {
   padding: 20px 18px; border-radius: 18px; border: 1px solid var(--border);
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.01));
@@ -858,7 +859,7 @@ kbd {
   .stack-card.wide { grid-column: auto; }
   .stack-card { padding: 24px; }
 
-  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats { grid-template-columns: repeat(var(--cols-sm, 2), minmax(0, 1fr)); }
   .orbit { right: -8px; top: -24px; width: 104px; height: 104px; }
 
   .archive-row { grid-template-columns: minmax(0, 1fr) 20px; gap: 6px 16px; padding: 18px 4px; }
