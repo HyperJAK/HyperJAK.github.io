@@ -1347,7 +1347,9 @@
   function renderActivity(events) {
     const list = $("#activity");
     if (!list) return;
-    const head = `<li><span class="t">~</span><span class="ev"><span class="prompt">$</span> gh activity --user ${esc(G)}${ACT_REPOS.length ? ` --repo ${esc(ACT_REPOS.join(","))}` : ""}</span></li>`;
+    // The feed prints oldest first (newest right above the prompt), so the command pipes
+    // the newest-first listing through `tac` (reverse the lines) to match.
+    const head = `<li><span class="t">~</span><span class="ev cmd"><span class="prompt">$</span> gh activity --user ${esc(G)}${ACT_REPOS.length ? ` --repo ${esc(ACT_REPOS.join(","))}` : ""} <span class="nw">| tac</span></span></li>`;
     const tail = (d) => `<li style="--d:${d}s"><span class="t">~</span><span class="ev"><span class="prompt">$</span> <span class="caret"></span></span></li>`;
     if (!events || !events.length) {
       list.innerHTML =

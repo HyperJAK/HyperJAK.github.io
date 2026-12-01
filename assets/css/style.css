@@ -720,6 +720,9 @@ kbd {
 .term-body li { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 14px; animation: line-in 0.6s var(--ease) both; animation-delay: var(--d, 0s); }
 .term-body .t { color: var(--dim); text-align: right; }
 .term-body .ev { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The command wraps instead of truncating: its end (`| tac`) explains the order. */
+.term-body .ev.cmd { white-space: normal; overflow-wrap: break-word; }
+.term-body .nw { white-space: nowrap; }
 .term-body .verb { color: var(--blue); }
 .term-body .verb.o { color: var(--indigo); }
 .term-body a { color: var(--text); border-bottom: 1px dashed rgba(255, 255, 255, 0.25); transition: color 0.3s, border-color 0.3s; }
